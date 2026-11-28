@@ -1,3 +1,8 @@
+
+
+let gdt_table :: [uint8 : 24u];
+let gdt_ptr :: [uint8 : 6u];
+
 func encodeGdtEntry :: (target :: ptr[uint8], source :: const GDT&) -> void {
     // TODO: Error log for source.limit > 0xFFFFFU
 
