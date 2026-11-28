@@ -1,0 +1,6 @@
+struct GDT {
+    base :: uint32;
+    limit :: uint32;
+    access_byte :: uint8;
+    flags :: uint8;
+}

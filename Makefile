@@ -17,6 +17,8 @@ $(SRC)/kernel/boot.o: $(SRC)/kernel/boot.s
 	$(AS) --32 $< -o $@
 $(SRC)/kernel/kernel.o: $(SRC)/kernel/kernel.pp
 	$(PPLANG) $(PPCFLAGS) $< -o $@
+$(SRC)/kernel/gdt.o: $(SRC)/kernel/gdt.pp $(SRC)/kernel/gdt.ppi
+	$(PPLANG) $(PPCFLAGS) --ppi $(SRC)/kernel/gdt.ppi $< -o $@
 
 clean:
 	$(RM) $(SRC)/kernel/*.o
