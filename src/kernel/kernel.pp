@@ -1,5 +1,8 @@
 
+extern func gdt_flush :: (p :: ptr[uint8]) -> void;
+
 func kernel_main :: () -> void {
+    // Set up GDT
     encodeGdtEntry(@gdt_table[8uz], GDT {
         .base = 0u,
         .limit = 0xFFFFFu,
@@ -12,7 +15,21 @@ func kernel_main :: () -> void {
         .access_byte = 0x92uss,
         .flags = 0xCuss
     });
+    // Fill GDT_PTR
+    // limit = 24-byte gdb_table - 1
+    gdt_ptr[0uz] = #gdt_table as uint8 - 1uss;
+    gdt_ptr[1uz] = 0uss;
+    {
+        let base_addr :: uint32 = @gdt_table[0uz] as uint32;
+        gdt_ptr[2uz] = (base_addr & 0xFFu) as uint8;
+        gdt_ptr[3uz] = ((base_addr >> 8u) & 0xFFu) as uint8;
+        gdt_ptr[4uz] = ((base_addr >> 16u) & 0xFFu) as uint8;
+        gdt_ptr[5uz] = ((base_addr >> 24u) & 0xFFu) as uint8;
+    }
+    gdt_flush(@gdt_ptr[0uz]);
 
+
+    // TTY Output
     terminal_initialize();
 
     let hello_world :: [uint8 : 12u] = @"Hello World";
