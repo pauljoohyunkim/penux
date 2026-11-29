@@ -1,5 +1,8 @@
 
 extern func gdt_flush :: (p :: ptr[uint8]) -> void;
+extern func idt_load :: (p :: ptr[idtr]) -> void;
+extern let isr_kbd_stub_addr :: uint32;
+extern func enable_interrupts :: () -> void;
 
 func kernel_main :: () -> void {
     // Set up GDT
@@ -28,6 +31,18 @@ func kernel_main :: () -> void {
     }
     gdt_flush(@gdt_ptr[0uz]);
 
+    // Setup IDT
+    pic_remap();
+    fillIdtEntry(isr_kbd_stub_addr, 0x21uz);
+    idtr_val.limit = (#idt * 8uz - 1uz) as uint16;
+    idtr_val.base = @idt[0uz] as uint32;
+    idt_load(@idtr_val);
+    enable_interrupts();
+
+
+
+
+
 
     // TTY Output
     terminal_initialize();
@@ -36,6 +51,4 @@ func kernel_main :: () -> void {
 
     // The array literal is NUL-terminated, so the length without the terminator is `#hello_world - 1uz`.
     terminal_write(@hello_world[0uz] as ptr[const uint8], #hello_world - 1uz);
-
-
 }

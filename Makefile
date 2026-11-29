@@ -9,7 +9,9 @@ OUTPUT=output
 
 # Order matters here!
 PPIFLAGS = --ppi $(SRC)/kernel/pp/tty.ppi \
-		   --ppi $(SRC)/kernel//pp/gdt.ppi
+		   --ppi $(SRC)/kernel/pp/gdt.ppi \
+		   --ppi $(SRC)/kernel/pp/idt.ppi \
+		   --ppi $(SRC)/kernel/pp/io_kb.ppi
 
 TARGET=$(OUTPUT)/penux
 
