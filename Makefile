@@ -8,28 +8,28 @@ SRC=src
 OUTPUT=output
 
 # Order matters here!
-PPIFLAGS = --ppi $(SRC)/kernel/tty.ppi \
-		   --ppi $(SRC)/kernel/gdt.ppi
+PPIFLAGS = --ppi $(SRC)/kernel/pp/tty.ppi \
+		   --ppi $(SRC)/kernel//pp/gdt.ppi
 
 TARGET=$(OUTPUT)/penux
 
+AS_SRCS=$(wildcard $(SRC)/kernel/as/*.s)
+PP_SRCS=$(wildcard $(SRC)/kernel/pp/*.pp)
+AS_OBJS=$(patsubst $(SRC)/kernel/as/%.s, $(SRC)/kernel/as/%.o, $(AS_SRCS))
+PP_OBJS=$(patsubst $(SRC)/kernel/pp/%.pp, $(SRC)/kernel/pp/%.o, $(PP_SRCS))
+
 penux: $(TARGET)
 
-$(TARGET): $(SRC)/kernel/boot.o $(SRC)/kernel/kernel.o $(SRC)/kernel/tty.o $(SRC)/kernel/gdt.o $(SRC)/kernel/load_gdt.o
+$(TARGET): $(AS_OBJS) $(PP_OBJS)
 	$(CC) -T $(SRC)/kernel/linker.ld -o $@ -ffreestanding -O2 -nostdlib $^ -lgcc
 
-$(SRC)/kernel/boot.o: $(SRC)/kernel/boot.s
+$(SRC)/kernel/as/%.o: $(SRC)/kernel/as/%.s
 	$(AS) --32 $< -o $@
-$(SRC)/kernel/load_gdt.o: $(SRC)/kernel/load_gdt.s
-	$(AS) --32 $< -o $@
-$(SRC)/kernel/kernel.o: $(SRC)/kernel/kernel.pp
-	$(PPLANG) $(PPCFLAGS) $(PPIFLAGS) $< -o $@
-$(SRC)/kernel/tty.o: $(SRC)/kernel/tty.pp
-	$(PPLANG) $(PPCFLAGS) $(PPIFLAGS) $< -o $@
-$(SRC)/kernel/gdt.o: $(SRC)/kernel/gdt.pp $(SRC)/kernel/gdt.ppi
+
+$(SRC)/kernel/pp/%.o: $(SRC)/kernel/pp/%.pp
 	$(PPLANG) $(PPCFLAGS) $(PPIFLAGS) $< -o $@
 
 clean:
-	$(RM) $(SRC)/kernel/*.o $(OUTPUT)/*
+	$(RM) $(SRC)/kernel/*/*.o $(OUTPUT)/*
 
 .PHONY: clean penux
