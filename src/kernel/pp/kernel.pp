@@ -51,11 +51,22 @@ func kernel_main :: () -> void {
     while (true) {
         if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
             // Read
-            let key_event :: uint8 = keyboard_ring_buffer[keyboard_ring_buffer_read_idx];
+            let scancode :: uint8 = keyboard_ring_buffer[keyboard_ring_buffer_read_idx];
             keyboard_ring_buffer_read_idx += 1uz;
             keyboard_ring_buffer_read_idx %= #keyboard_ring_buffer;
 
-            terminal_write(@key_event as ptr[const uint8], 1uz);
+            let is_release :: bool = scancode_is_released(scancode);
+            if (is_release) {
+                let text :: [uint8 : 5u] = @"Rls ";
+                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+            }
+            let ascii :: uint8 = scancode_to_ascii(scancode, false);
+            if (ascii != 0uss) {
+                terminal_write(@ascii as ptr[const uint8], 1uz);
+            } else {
+                let text :: [uint8 : 14u] = @"<Unprintable>";
+                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+            }
         }
 
     }
