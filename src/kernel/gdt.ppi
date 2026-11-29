@@ -1,20 +1,20 @@
-enum SegFlag :: uint16 {
-    SEG_DATA_RD        = 0x00us, // Read-Only
-    SEG_DATA_RDA       = 0x01us, // Read-Only, accessed
-    SEG_DATA_RDWR      = 0x02us, // Read/Write
-    SEG_DATA_RDWRA     = 0x03us, // Read/Write, accessed
-    SEG_DATA_RDEXPD    = 0x04us, // Read-Only, expand-down
-    SEG_DATA_RDEXPDA   = 0x05us, // Read-Only, expand-down, accessed
-    SEG_DATA_RDWREXPD  = 0x06us, // Read/Write, expand-down
-    SEG_DATA_RDWREXPDA = 0x07us, // Read/Write, expand-down, accessed
-    SEG_CODE_EX        = 0x08us, // Execute-Only
-    SEG_CODE_EXA       = 0x09us, // Execute-Only, accessed
-    SEG_CODE_EXRD      = 0x0Aus, // Execute/Read
-    SEG_CODE_EXRDA     = 0x0Bus, // Execute/Read, accessed
-    SEG_CODE_EXC       = 0x0Cus, // Execute-Only, conforming
-    SEG_CODE_EXCA      = 0x0Dus, // Execute-Only, conforming, accessed
-    SEG_CODE_EXRDC     = 0x0Eus, // Execute/Read, conforming
-    SEG_CODE_EXRDCA    = 0x0Fus  // Execute/Read, conforming, accessed
+enum SegFlag :: uint32 {
+    SEG_DATA_RD        = 0x00u, // Read-Only
+    SEG_DATA_RDA       = 0x01u, // Read-Only, accessed
+    SEG_DATA_RDWR      = 0x02u, // Read/Write
+    SEG_DATA_RDWRA     = 0x03u, // Read/Write, accessed
+    SEG_DATA_RDEXPD    = 0x04u, // Read-Only, expand-down
+    SEG_DATA_RDEXPDA   = 0x05u, // Read-Only, expand-down, accessed
+    SEG_DATA_RDWREXPD  = 0x06u, // Read/Write, expand-down
+    SEG_DATA_RDWREXPDA = 0x07u, // Read/Write, expand-down, accessed
+    SEG_CODE_EX        = 0x08u, // Execute-Only
+    SEG_CODE_EXA       = 0x09u, // Execute-Only, accessed
+    SEG_CODE_EXRD      = 0x0Au, // Execute/Read
+    SEG_CODE_EXRDA     = 0x0Bu, // Execute/Read, accessed
+    SEG_CODE_EXC       = 0x0Cu, // Execute-Only, conforming
+    SEG_CODE_EXCA      = 0x0Du, // Execute-Only, conforming, accessed
+    SEG_CODE_EXRDC     = 0x0Eu, // Execute/Read, conforming
+    SEG_CODE_EXRDCA    = 0x0Fu  // Execute/Read, conforming, accessed
 }
 
 struct GDT {
@@ -26,3 +26,5 @@ struct GDT {
 
 extern let gdt_table :: [uint8 : 24u];
 extern let gdt_ptr :: [uint8 : 6u];
+
+extern func encodeGdtEntry :: (target :: ptr[uint8], source :: const GDT&) -> void;
