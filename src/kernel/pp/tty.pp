@@ -75,12 +75,3 @@ func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {
         terminal_putchar(data[i]);
     }
 }
-
-func kernel_main :: () -> void {
-    terminal_initialize();
-
-    let hello_world :: [uint8 : 12u] = @"Hello World";
-
-    // The array literal is NUL-terminated, so the length without the terminator is `#hello_world - 1uz`.
-    terminal_write(@hello_world[0uz] as ptr[const uint8], #hello_world - 1uz);
-}
