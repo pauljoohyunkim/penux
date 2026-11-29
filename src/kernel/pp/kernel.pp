@@ -46,4 +46,17 @@ func kernel_main :: () -> void {
 
     // The array literal is NUL-terminated, so the length without the terminator is `#hello_world - 1uz`.
     terminal_write(@hello_world[0uz] as ptr[const uint8], #hello_world - 1uz);
+
+    // Keyboard Press Ring Buffer Consumer
+    while (true) {
+        if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
+            // Read
+            let key_event :: uint8 = keyboard_ring_buffer[keyboard_ring_buffer_read_idx];
+            keyboard_ring_buffer_read_idx += 1uz;
+            keyboard_ring_buffer_read_idx %= #keyboard_ring_buffer;
+
+            terminal_write(@key_event as ptr[const uint8], 1uz);
+        }
+
+    }
 }

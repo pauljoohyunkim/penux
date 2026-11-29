@@ -1,1 +1,5 @@
 extern func pic_remap :: () -> void;
+
+extern let keyboard_ring_buffer :: [uint8 : 32u];
+extern let keyboard_ring_buffer_read_idx :: usize;
+extern let keyboard_ring_buffer_write_idx :: usize;

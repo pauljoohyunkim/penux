@@ -43,9 +43,18 @@ func pic_remap :: () -> void {
     outb(PIC_Port::PIC2_DATA as uint16, 0xFFuss);
 }
 
+let keyboard_ring_buffer :: [uint8 : 32u];
+let keyboard_ring_buffer_read_idx :: usize;
+let keyboard_ring_buffer_write_idx :: usize;
+
+// Ring buffer producer
 func on_keyboard_irq :: () -> void {
     let scancode :: uint8 = inb(0x60us);
-    terminal_write(@scancode as ptr[const uint8], 1uz);
+    keyboard_ring_buffer[keyboard_ring_buffer_write_idx] = scancode;
+    keyboard_ring_buffer_write_idx += 1uz;
+    if (keyboard_ring_buffer_write_idx == #keyboard_ring_buffer) {
+        keyboard_ring_buffer_write_idx = 0uz;
+    }
 
     // EOI to master PIC
     outb(0x20us, 0x20uss);
