@@ -1,9 +1,4 @@
 
-extern func gdt_flush :: (p :: ptr[uint8]) -> void;
-extern func idt_load :: (p :: ptr[idtr]) -> void;
-extern let isr_kbd_stub_addr :: uint32;
-extern func enable_interrupts :: () -> void;
-
 func kernel_main :: () -> void {
     // Set up GDT
     encodeGdtEntry(@gdt_table[8uz], GDT {

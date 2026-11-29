@@ -21,11 +21,6 @@ enum PIC_Port :: uint16 {
     PIC2_DATA    = 0xA1us
 }
 
-// as/io_kb.s
-extern func outb :: (port :: uint16, val :: uint8) -> void;
-extern func inb :: (port :: uint16) -> uint8;
-extern let isr_kbd_stub_addr :: uint32;
-
 func pic_remap :: () -> void {
     // ICW1: start init sequence + ICW4 needed
     outb(PIC_Port::PIC1_COMMAND as uint16, ICW1Flags::ICW1_INIT as uint8 | ICW1Flags::ICW1_ICW4 as uint8);

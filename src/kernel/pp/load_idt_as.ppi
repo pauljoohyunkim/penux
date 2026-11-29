@@ -1,0 +1,2 @@
+// Symbols provided by as/load_idt.s
+extern func idt_load :: (p :: ptr[idtr]) -> void;

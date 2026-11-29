@@ -1,0 +1,5 @@
+// Symbols provided by as/io_kb.s
+extern func outb :: (port :: uint16, val :: uint8) -> void;
+extern func inb :: (port :: uint16) -> uint8;
+extern func enable_interrupts :: () -> void;
+extern let isr_kbd_stub_addr :: uint32;
