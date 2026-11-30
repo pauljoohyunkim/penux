@@ -15,7 +15,8 @@ PPIFLAGS = --ppi $(SRC)/kernel/pp/tty.ppi \
 		   --ppi $(SRC)/kernel/pp/io_kb_as.ppi \
 		   --ppi $(SRC)/kernel/pp/load_gdt_as.ppi \
 		   --ppi $(SRC)/kernel/pp/load_idt_as.ppi \
-		   --ppi $(SRC)/kernel/pp/boot_as.ppi
+		   --ppi $(SRC)/kernel/pp/boot_as.ppi \
+		   --ppi $(SRC)/kernel/pp/runtime_as.ppi
 
 TARGET=$(OUTPUT)/penux
 

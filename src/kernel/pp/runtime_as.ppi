@@ -1,0 +1,1 @@
+extern func halt_until_interrupt :: () -> void;

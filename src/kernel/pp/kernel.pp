@@ -76,7 +76,8 @@ func kernel_main :: () -> void {
                 let text :: [uint8 : 14u] = @"<Unprintable>";
                 terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
             }
+        } else {
+            halt_until_interrupt();
         }
-
     }
 }
