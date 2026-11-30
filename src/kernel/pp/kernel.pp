@@ -1,6 +1,4 @@
 
-extern func gdt_flush :: (p :: ptr[uint8]) -> void;
-
 func kernel_main :: () -> void {
     // Set up GDT
     encodeGdtEntry(@gdt_table[8uz], GDT {
@@ -28,6 +26,18 @@ func kernel_main :: () -> void {
     }
     gdt_flush(@gdt_ptr[0uz]);
 
+    // Setup IDT
+    pic_remap();
+    fillIdtEntry(isr_kbd_stub_addr, 0x21uz);
+    idtr_val.limit = (#idt * 8uz - 1uz) as uint16;
+    idtr_val.base = @idt[0uz] as uint32;
+    idt_load(@idtr_val);
+    enable_interrupts();
+
+
+
+
+
 
     // TTY Output
     terminal_initialize();
@@ -37,5 +47,37 @@ func kernel_main :: () -> void {
     // The array literal is NUL-terminated, so the length without the terminator is `#hello_world - 1uz`.
     terminal_write(@hello_world[0uz] as ptr[const uint8], #hello_world - 1uz);
 
+    // Keyboard Press Ring Buffer Consumer
+    while (true) {
+        if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
+            // Read
+            let scancode :: uint8 = keyboard_ring_buffer[keyboard_ring_buffer_read_idx];
+            keyboard_ring_buffer_read_idx += 1uz;
+            keyboard_ring_buffer_read_idx %= #keyboard_ring_buffer;
 
+            let is_release :: bool = scancode_is_released(scancode);
+            // Shiftedness
+            {
+                let basecode :: uint8 = scancode & SCANCODE_BASECODE_FILTER;
+                if (basecode == KeyBaseCode::LSHIFT as uint8 || basecode == KeyBaseCode::RSHIFT as uint8) {
+                    shifted = !is_release;
+                    continue;
+                }
+            }
+
+            if (is_release) {
+                let text :: [uint8 : 5u] = @"Rls ";
+                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+            }
+            let ascii :: uint8 = scancode_to_ascii(scancode);
+            if (ascii != 0uss) {
+                terminal_write(@ascii as ptr[const uint8], 1uz);
+            } else {
+                let text :: [uint8 : 14u] = @"<Unprintable>";
+                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+            }
+        } else {
+            halt_until_interrupt();
+        }
+    }
 }

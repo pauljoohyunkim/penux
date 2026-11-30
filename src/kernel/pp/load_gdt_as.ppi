@@ -1,0 +1,2 @@
+// Symbols provided by as/load_gdt.s
+extern func gdt_flush :: (p :: ptr[uint8]) -> void;
