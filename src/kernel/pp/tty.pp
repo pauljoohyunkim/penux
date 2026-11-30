@@ -75,3 +75,11 @@ func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {
         terminal_putchar(data[i]);
     }
 }
+
+func terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
+    let i :: usize = 0uz;
+    while (data[i] != 0uss) {
+        terminal_putchar(data[i]);
+        i += 1uz;
+    }
+}

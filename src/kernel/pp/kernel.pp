@@ -51,7 +51,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
         // Verifies memory magic number
         let memory_map_text :: [uint8 : 8u] = @"MemGood";
         if (mb_magic == 0x2BADB002u) {
-            terminal_write(@memory_map_text[0uz] as ptr[const uint8], #memory_map_text - 1uz);
+            terminal_write_cstr(@memory_map_text[0uz] as ptr[const uint8]);
         }
     }
 
@@ -82,7 +82,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                 terminal_write(@ascii as ptr[const uint8], 1uz);
             } else {
                 let text :: [uint8 : 14u] = @"<Unprintable>";
-                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+                terminal_write_cstr(@text[0uz] as ptr[const uint8]);
             }
         } else {
             halt_until_interrupt();
