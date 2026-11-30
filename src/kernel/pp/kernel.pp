@@ -56,11 +56,20 @@ func kernel_main :: () -> void {
             keyboard_ring_buffer_read_idx %= #keyboard_ring_buffer;
 
             let is_release :: bool = scancode_is_released(scancode);
+            // Shiftedness
+            {
+                let basecode :: uint8 = scancode & SCANCODE_BASECODE_FILTER;
+                if (basecode == KeyBaseCode::LSHIFT as uint8 || basecode == KeyBaseCode::RSHIFT as uint8) {
+                    shifted = !is_release;
+                    continue;
+                }
+            }
+
             if (is_release) {
                 let text :: [uint8 : 5u] = @"Rls ";
                 terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
             }
-            let ascii :: uint8 = scancode_to_ascii(scancode, false);
+            let ascii :: uint8 = scancode_to_ascii(scancode);
             if (ascii != 0uss) {
                 terminal_write(@ascii as ptr[const uint8], 1uz);
             } else {
