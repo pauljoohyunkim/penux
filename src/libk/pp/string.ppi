@@ -1,0 +1,1 @@
+extern func libk_strlen :: (data :: ptr[const uint8]) -> usize;
