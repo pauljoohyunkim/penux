@@ -52,7 +52,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
     {
         // Verifies memory magic number
         if (mb_magic == MULTIBOOT_BOOTLOADER_MAGIC) {
-            let boot_magic_good :: const [uint8 : 37u] = @"[*] Multiboot Bootloader Magic Good\n";
+            let boot_magic_good :: const [uint8 : 37u] = @"[+] Multiboot Bootloader Magic Good\n";
             terminal_write_cstr(@boot_magic_good[0uz] as ptr[const uint8]);
         } else {
             let boot_magic_bad :: const [uint8 : 36u] = @"[-] Multiboot Bootloader Magic Bad ";
@@ -69,8 +69,40 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
             let mb_flag_error :: const [uint8 : 35u] = @"[-] Multiboot Bootloader Flag Bad\n";
             terminal_write_cstr(@mb_flag_error[0uz] as ptr[const uint8]);
         } else {
-            let mb_flag_good :: const [uint8 : 36u] = @"[-] Multiboot Bootloader Flag Good\n";
+            let mb_flag_good :: const [uint8 : 36u] = @"[+] Multiboot Bootloader Flag Good\n";
             terminal_write_cstr(@mb_flag_good[0uz] as ptr[const uint8]);
+        }
+
+        let cursor :: uint32 = mb_info.mmap_addr;
+        let end_addr :: uint32 = mb_info.mmap_addr + mb_info.mmap_length;
+
+        while (cursor < end_addr) {
+            let mmmt :: mmap_t = $(cursor as ptr[mmap_t]);
+            let info_text :: const [uint8 : 38u] = @"Start Address | Length | Size | Type\n";
+            terminal_write_cstr(@info_text[0uz]);
+            terminal_write_uint32(mmmt.base_addr_high);
+            terminal_write_uint32(mmmt.base_addr_low);
+            terminal_putchar(' ');
+            terminal_write_uint32(mmmt.length_high);
+            terminal_write_uint32(mmmt.length_low);
+            terminal_putchar(' ');
+            terminal_write_uint32(mmmt.size);
+            terminal_putchar(' ');
+            terminal_write_uint32(mmmt.type);
+            if (mmmt.type == MULTIBOOT_MEMORY_AVAILABLE) {
+                terminal_putchar(' ');
+                terminal_putchar('A');
+            }
+            terminal_putchar('\n');
+
+            // This should not happen, but to guard against infinite loop
+            if (mmmt.size == 0u) {
+                let error_text :: const [uint8 : 19u] = @"[-] mmmt.size = 0\n";
+                terminal_write_cstr(@error_text[0uz]);
+                break;
+            }
+
+            cursor += mmmt.size + 4u;
         }
     }
 

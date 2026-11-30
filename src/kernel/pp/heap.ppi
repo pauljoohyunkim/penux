@@ -7,7 +7,7 @@ packed struct mb_info_t {
     mmap_addr :: uint32;        // physical address of the first memory map entry
 }
 
-packed struct mmap_addr {
+packed struct mmap_t {
     size :: uint32;             // Advance to next entry by adding size + 4u to current entry address
     base_addr_low :: uint32;
     base_addr_high :: uint32;
@@ -15,3 +15,5 @@ packed struct mmap_addr {
     length_high :: uint32;
     type :: uint32;             // 1 = available RAM, otherwise reserved/ACPI/MMIO, should not be allocated
 }
+
+constant MULTIBOOT_MEMORY_AVAILABLE :: uint32 = 1u;
