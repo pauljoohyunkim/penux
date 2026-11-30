@@ -1,5 +1,5 @@
 
-func kernel_main :: () -> void {
+func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
     // Set up GDT
     encodeGdtEntry(@gdt_table[8uz], GDT {
         .base = 0u,
@@ -46,6 +46,14 @@ func kernel_main :: () -> void {
 
     // The array literal is NUL-terminated, so the length without the terminator is `#hello_world - 1uz`.
     terminal_write(@hello_world[0uz] as ptr[const uint8], #hello_world - 1uz);
+
+    {
+        // Verifies memory magic number
+        let memory_map_text :: [uint8 : 8u] = @"MemGood";
+        if (mb_magic == 0x2BADB002u) {
+            terminal_write(@memory_map_text[0uz] as ptr[const uint8], #memory_map_text - 1uz);
+        }
+    }
 
     // Keyboard Press Ring Buffer Consumer
     while (true) {
