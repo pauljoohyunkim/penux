@@ -55,6 +55,13 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
         if (mb_magic == MULTIBOOT_BOOTLOADER_MAGIC) {
             terminal_write_cstr(@memory_map_text[0uz] as ptr[const uint8]);
         }
+
+        // Flag check
+        let mb_info :: mb_info_addr = $(mb_info_addr as ptr[mb_info_addr]);
+        if (mb_info.flags >> 6u & 1u == 0u) {
+            let error_text :: [uint8 : 6u] = @"ERROR";
+            terminal_write_cstr(@error_text[0uz] as ptr[const uint8]);
+        }
     }
 
     // Keyboard Press Ring Buffer Consumer
