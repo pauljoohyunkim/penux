@@ -106,7 +106,8 @@ func terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
     }
 }
 
-func terminal_write_uint32 :: (value :: uint32) -> void {
+// Prints `value` as uppercase hexadecimal, always 10 characters wide, e.g. "0xAABBCCDD".
+func terminal_write_uint32_hex :: (value :: uint32) -> void {
     terminal_putchar('0');
     terminal_putchar('x');
 
@@ -120,5 +121,27 @@ func terminal_write_uint32 :: (value :: uint32) -> void {
             digit = 'A' + ((nibble - 10u) as uint8);
         }
         terminal_putchar(digit);
+    }
+}
+
+// Prints `value` in base 10, with no leading zeros (zero prints as "0").
+func terminal_write_uint32 :: (value :: uint32) -> void {
+    if (value == 0u) {
+        terminal_putchar('0');
+        return;
+    }
+
+    let digits :: [uint8 : 10u];
+    let count :: uint32 = 0u;
+    let v :: uint32 = value;
+    while (v > 0u) {
+        digits[count as usize] = '0' + ((v % 10u) as uint8);
+        v /= 10u;
+        count += 1u;
+    }
+
+    while (count > 0u) {
+        count -= 1u;
+        terminal_putchar(digits[count as usize]);
     }
 }

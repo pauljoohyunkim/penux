@@ -1,0 +1,2 @@
+// Dummy variable to get the address of end of kernel.
+extern let kernel_end :: uint8;
