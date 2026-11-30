@@ -1,3 +1,5 @@
+// From multiboot.h
+constant MULTIBOOT_BOOTLOADER_MAGIC :: uint32 = 0x2BADB002u;
 
 func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
     // Set up GDT
@@ -50,7 +52,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
     {
         // Verifies memory magic number
         let memory_map_text :: [uint8 : 8u] = @"MemGood";
-        if (mb_magic == 0x2BADB002u) {
+        if (mb_magic == MULTIBOOT_BOOTLOADER_MAGIC) {
             terminal_write_cstr(@memory_map_text[0uz] as ptr[const uint8]);
         }
     }
