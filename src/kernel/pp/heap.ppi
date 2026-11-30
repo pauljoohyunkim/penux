@@ -1,4 +1,4 @@
-packed struct mb_info_addr {
+packed struct mb_info_t {
     flags :: uint32;            // Need to check bit 6 (flags & (1 << 6) != 0)
     mem_lower :: uint32;        // KB of low memory below 1MB
     mem_upper :: uint32;        // KB of upper memory above 1MB

@@ -44,23 +44,33 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
     // TTY Output
     terminal_initialize();
 
-    let hello_world :: [uint8 : 12u] = @"Hello World";
+    // Hello World
+    let hello_world :: [uint8 : 13u] = @"Hello World\n";
+    terminal_write_cstr(@hello_world[0uz] as ptr[const uint8]);
 
-    // The array literal is NUL-terminated, so the length without the terminator is `#hello_world - 1uz`.
-    terminal_write(@hello_world[0uz] as ptr[const uint8], #hello_world - 1uz);
-
+    // Memory Detection
     {
         // Verifies memory magic number
-        let memory_map_text :: [uint8 : 8u] = @"MemGood";
         if (mb_magic == MULTIBOOT_BOOTLOADER_MAGIC) {
-            terminal_write_cstr(@memory_map_text[0uz] as ptr[const uint8]);
+            let boot_magic_good :: const [uint8 : 37u] = @"[*] Multiboot Bootloader Magic Good\n";
+            terminal_write_cstr(@boot_magic_good[0uz] as ptr[const uint8]);
+        } else {
+            let boot_magic_bad :: const [uint8 : 36u] = @"[-] Multiboot Bootloader Magic Bad ";
+            terminal_write_cstr(@boot_magic_bad[0uz] as ptr[const uint8]);
+            terminal_write_uint32(mb_magic);
+            terminal_putchar('\n');
         }
 
         // Flag check
-        let mb_info :: mb_info_addr = $(mb_info_addr as ptr[mb_info_addr]);
+        // https://www.gnu.org/software/grub/manual/multiboot/html_node/Boot-information-format.html#Boot%20information%20format
+        // If bit 6 in the flags uint16_t is set, then the mmap_* fields are valid, and indicate the address and length of a buffer containing a memory map of the machine provided by the BIOS. mmap_addr is the address, and mmap_length is the total size of the buffer. The buffer consists of one or more of the following size/structure pairs (size is really used for skipping to the next pair):
+        let mb_info :: mb_info_t = $(mb_info_addr as ptr[mb_info_t]);
         if (mb_info.flags >> 6u & 1u == 0u) {
-            let error_text :: [uint8 : 6u] = @"ERROR";
-            terminal_write_cstr(@error_text[0uz] as ptr[const uint8]);
+            let mb_flag_error :: const [uint8 : 35u] = @"[-] Multiboot Bootloader Flag Bad\n";
+            terminal_write_cstr(@mb_flag_error[0uz] as ptr[const uint8]);
+        } else {
+            let mb_flag_good :: const [uint8 : 36u] = @"[-] Multiboot Bootloader Flag Good\n";
+            terminal_write_cstr(@mb_flag_good[0uz] as ptr[const uint8]);
         }
     }
 

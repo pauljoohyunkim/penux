@@ -105,3 +105,20 @@ func terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
         terminal_putchar(data[i]);
     }
 }
+
+func terminal_write_uint32 :: (value :: uint32) -> void {
+    terminal_putchar('0');
+    terminal_putchar('x');
+
+    for (let i :: uint32 = 0u; i < 8u; i += 1u) {
+        let shift :: uint32 = (7u - i) * 4u;
+        let nibble :: uint32 = (value >> shift) & 0xFu;
+        let digit :: uint8;
+        if (nibble < 10u) {
+            digit = '0' + (nibble as uint8);
+        } else {
+            digit = 'A' + ((nibble - 10u) as uint8);
+        }
+        terminal_putchar(digit);
+    }
+}
