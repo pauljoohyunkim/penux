@@ -77,6 +77,8 @@ _start:
 	C++ features such as global constructors and exceptions will require
 	runtime support to work as well.
 	*/
+	push %ebx 		/* multiboot_info_t* address (uint32) */
+	push %eax 		/* multiboot magic (uint32) */
 
 	/*
 	Enter the high-level kernel. The ABI requires the stack is 16-byte
@@ -87,6 +89,7 @@ _start:
 	preserved and the call is well defined.
 	*/
 	call kernel_main
+	add $8, %esp
 
 	/*
 	If the system has nothing more to do, put the computer into an

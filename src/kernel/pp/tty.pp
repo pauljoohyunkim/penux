@@ -54,24 +54,94 @@ func terminal_setcolor :: (color :: uint8) -> void {
     terminal_color = color;
 }
 
+func terminal_push_line :: () -> void {
+    for (let y :: usize = 1uz; y < VGA_HEIGHT; y += 1uz) {
+        for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {
+            terminal_buffer[(y - 1uz) * VGA_WIDTH + x] = terminal_buffer[y * VGA_WIDTH + x];
+        }
+    }
+
+    for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {
+        terminal_buffer[(VGA_HEIGHT - 1uz) * VGA_WIDTH + x] = vga_entry(' ', terminal_color);
+    }
+}
+
 func terminal_putentryat :: (c :: uint8, color :: uint8, x :: usize, y :: usize) -> void {
     terminal_buffer[y * VGA_WIDTH + x] = vga_entry(c, color);
 }
 
 func terminal_putchar :: (c :: uint8) -> void {
-    terminal_putentryat(c, terminal_color, terminal_column, terminal_row);
-    terminal_column += 1uz;
-    if (terminal_column == VGA_WIDTH) {
+    if (c == '\n') {
         terminal_column = 0uz;
         terminal_row += 1uz;
-        if (terminal_row == VGA_HEIGHT) {
-            terminal_row = 0uz;
+    } else if (c == '\r') {
+        terminal_column = 0uz;
+    } else {
+        terminal_putentryat(c, terminal_color, terminal_column, terminal_row);
+        terminal_column += 1uz;
+        if (terminal_column == VGA_WIDTH) {
+            terminal_column = 0uz;
+            terminal_row += 1uz;
         }
+    }
+
+    // Once the cursor advances past the last row, scroll everything up by one
+    // line and keep the cursor parked on the (now cleared) bottom row.
+    if (terminal_row == VGA_HEIGHT) {
+        terminal_push_line();
+        terminal_row = VGA_HEIGHT - 1uz;
     }
 }
 
 func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {
     for (let i :: usize = 0uz; i < size; i += 1uz) {
         terminal_putchar(data[i]);
+    }
+}
+
+func terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
+    let len :: usize = strlen(data);
+    for (let i :: usize = 0uz; i < len; i += 1uz) {
+        terminal_putchar(data[i]);
+    }
+}
+
+// Prints `value` as uppercase hexadecimal, always 10 characters wide, e.g. "0xAABBCCDD".
+func terminal_write_uint32_hex :: (value :: uint32) -> void {
+    terminal_putchar('0');
+    terminal_putchar('x');
+
+    for (let i :: uint32 = 0u; i < 8u; i += 1u) {
+        let shift :: uint32 = (7u - i) * 4u;
+        let nibble :: uint32 = (value >> shift) & 0xFu;
+        let digit :: uint8;
+        if (nibble < 10u) {
+            digit = '0' + (nibble as uint8);
+        } else {
+            digit = 'A' + ((nibble - 10u) as uint8);
+        }
+        terminal_putchar(digit);
+    }
+}
+
+// Prints `value` in base 10, with no leading zeros (zero prints as "0").
+func terminal_write_uint32 :: (value :: uint32) -> void {
+    if (value == 0u) {
+        terminal_putchar('0');
+        return;
+    }
+
+    let digits :: [uint8 : 10u];
+    let count :: uint32 = 0u;
+    let v :: uint32 = value;
+    while (v > 0u) {
+        digits[count as usize] = '0' + ((v % 10u) as uint8);
+        v /= 10u;
+        count += 1u;
+    }
+
+    while (count > 0u) {
+        count -= 1u;
+        terminal_putchar(digits[count as usize]);
     }
 }
