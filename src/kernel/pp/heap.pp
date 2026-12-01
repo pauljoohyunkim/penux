@@ -50,14 +50,26 @@ func set_heap_start_end :: (start_addr :: ptr[void], end_addr :: ptr[void]) -> v
     heap_end = end_addr;
 
     set_heap_header(heap_start, HeapBlockHeader {
+        .prev = nullptr[void],
+        .next = heap_end,
         .size = heap_end as uint32 - heap_start as uint32 - HEAP_BLOCK_HEADER_SIZE,
         .is_free = true
     });
 }
 
 func kmalloc :: (size :: usize) -> ptr[void] {
-    let ret_ptr :: ptr[void] = nullptr[void];
-
+    // Align size val
+    // This means
+    // 10 bytes -> 16 bytes
+    // 16 bytes -> 16 bytes
+    // 17 bytes -> 32 bytes
+    {
+        let align :: const usize = 16uz;
+        let rem :: usize = size % align;
+        if (rem > 0uz) {
+            size += (align - rem);
+        }
+    }
     let head :: uint32 = heap_start as uint32;
 
     // Walk head looking for block with is_free and size >= aligned_req_size
@@ -67,22 +79,25 @@ func kmalloc :: (size :: usize) -> ptr[void] {
         if (header.is_free && header.size >= size as uint32) {
             // Split the block: Write header
             // TODO: Check for out of bounds.
-            set_heap_header((head + HEAP_BLOCK_HEADER_SIZE + (size as uint32)) as ptr[void], HeapBlockHeader {
+
+            let new_header_ptr :: ptr[void] = (head + HEAP_BLOCK_HEADER_SIZE + (size as uint32)) as ptr[void];
+
+            set_heap_header(new_header_ptr, HeapBlockHeader {
                 .prev = header_ptr,
-                .size = heap_end as uint32 - 
+                .next = header.next,
+                .size = header.next as uint32 - new_header_ptr as uint32 - HEAP_BLOCK_HEADER_SIZE,
+                .is_free = true
             });
-            
+
+            header.is_free = false;
+            header.next = new_header_ptr;
+
+            return (header_ptr as uint32 + HEAP_BLOCK_HEADER_SIZE) as ptr[void];
         }
         
     }
-    
 
-
-    //let ret_ptr :: ptr[void] = heap_curr;
-
-    //heap_curr = ((heap_curr as uint32) + (size as uint32)) as ptr[void];
-
-    return ret_ptr;
+    return nullptr[void];
 }
 
 func kfree_all :: () -> void {
