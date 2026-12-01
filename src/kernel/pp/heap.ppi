@@ -21,4 +21,4 @@ constant MULTIBOOT_MEMORY_AVAILABLE :: uint32 = 1u;
 extern func set_heap_start_end :: (start_addr :: ptr[void], end_addr :: ptr[void]) -> void;
 
 extern func kmalloc :: (size :: usize) -> ptr[void];
-extern func kfree_all :: () -> void;
+extern func kfree :: (p :: ptr[void]) -> void;
