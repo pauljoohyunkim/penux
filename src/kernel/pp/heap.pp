@@ -77,27 +77,109 @@ func kmalloc :: (size :: usize) -> ptr[void] {
         let header_ptr :: ptr[void] = head as ptr[void];
         let header :: HeapBlockHeader = get_heap_header(header_ptr);
         if (header.is_free && header.size >= size as uint32) {
-            // Split the block: Write header
-            // TODO: Check for out of bounds.
-
-            let new_header_ptr :: ptr[void] = (head + HEAP_BLOCK_HEADER_SIZE + (size as uint32)) as ptr[void];
-
-            set_heap_header(new_header_ptr, HeapBlockHeader {
-                .prev = header_ptr,
-                .next = header.next,
-                .size = header.next as uint32 - new_header_ptr as uint32 - HEAP_BLOCK_HEADER_SIZE,
-                .is_free = true
-            });
+            let payload_addr :: uint32 = head + HEAP_BLOCK_HEADER_SIZE;
+            let block_end :: uint32 = payload_addr + header.size;
+            let new_header_addr :: uint32 = payload_addr + size as uint32;
+            let old_next :: ptr[void] = header.next;
 
             header.is_free = false;
-            header.next = new_header_ptr;
 
-            return (header_ptr as uint32 + HEAP_BLOCK_HEADER_SIZE) as ptr[void];
+            // Split only if the leftover can hold another header plus at least
+            // one byte of payload. Otherwise hand out the whole block (this is
+            // also the exact-fit case, where `new_header_addr == block_end`).
+            if (new_header_addr <= block_end
+                && block_end - new_header_addr > HEAP_BLOCK_HEADER_SIZE) {
+                let new_header_ptr :: ptr[void] = new_header_addr as ptr[void];
+
+                set_heap_header(new_header_ptr, HeapBlockHeader {
+                    .prev = header_ptr,
+                    .next = old_next,
+                    .size = block_end - new_header_addr - HEAP_BLOCK_HEADER_SIZE,
+                    .is_free = true
+                });
+
+                // The allocated block now has exactly the requested size, and
+                // the block after the new free header follows it, not `head`.
+                header.size = size as uint32;
+                header.next = new_header_ptr;
+
+                if (old_next as uint32 < heap_end as uint32) {
+                    let after_header :: HeapBlockHeader = get_heap_header(old_next);
+                    after_header.prev = new_header_ptr;
+                    set_heap_header(old_next, after_header);
+                }
+            }
+
+            set_heap_header(header_ptr, header);
+
+            return payload_addr as ptr[void];
         }
-        
+        head = header.next as uint32;
     }
 
     return nullptr[void];
+}
+
+func kfree :: (p :: ptr[void]) -> void {
+    if (p == nullptr[void] || heap_start == nullptr[void]) { return; }
+
+    let target :: uint32 = p as uint32;
+    let heap_end_addr :: uint32 = heap_end as uint32;
+    let head :: uint32 = heap_start as uint32;
+
+    while (head < heap_end_addr) {
+        let header_ptr :: ptr[void] = head as ptr[void];
+        let header :: HeapBlockHeader = get_heap_header(header_ptr);
+        let payload_addr :: uint32 = head + HEAP_BLOCK_HEADER_SIZE;
+
+        if (payload_addr == target) {
+            // Already free: ignore (double free is a no-op).
+            if (header.is_free) { return; }
+
+            header.is_free = true;
+
+            // Coalesce with the following block if it is free.
+            if (header.next as uint32 < heap_end_addr) {
+                let next_header :: HeapBlockHeader = get_heap_header(header.next);
+                if (next_header.is_free) {
+                    header.next = next_header.next;
+                    header.size = header.size + HEAP_BLOCK_HEADER_SIZE + next_header.size;
+                }
+            }
+
+            // Coalesce with the preceding block if it is free.
+            if (header.prev != nullptr[void]) {
+                let prev_header :: HeapBlockHeader = get_heap_header(header.prev);
+                if (prev_header.is_free) {
+                    prev_header.next = header.next;
+                    prev_header.size = prev_header.size + HEAP_BLOCK_HEADER_SIZE + header.size;
+
+                    // The block after the merged pair now belongs to `prev`.
+                    if (header.next as uint32 < heap_end_addr) {
+                        let after_header :: HeapBlockHeader = get_heap_header(header.next);
+                        after_header.prev = header.prev;
+                        set_heap_header(header.next, after_header);
+                    }
+
+                    set_heap_header(header.prev, prev_header);
+                    return;
+                }
+            }
+
+            // Either the next block was not free, or there is no previous
+            // block: just publish the updated header in place.
+            if (header.next as uint32 < heap_end_addr) {
+                let after_header :: HeapBlockHeader = get_heap_header(header.next);
+                after_header.prev = header_ptr;
+                set_heap_header(header.next, after_header);
+            }
+
+            set_heap_header(header_ptr, header);
+            return;
+        }
+
+        head = header.next as uint32;
+    }
 }
 
 func kfree_all :: () -> void {
