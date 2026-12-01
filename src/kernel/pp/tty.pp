@@ -100,7 +100,7 @@ func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {
 }
 
 func terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
-    let len :: usize = libk_strlen(data);
+    let len :: usize = strlen(data);
     for (let i :: usize = 0uz; i < len; i += 1uz) {
         terminal_putchar(data[i]);
     }

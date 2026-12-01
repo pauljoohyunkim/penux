@@ -156,13 +156,12 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
             cursor += mmmt.size + 4u;
         }
 
-        // Align best_start to 16u. Reject the region if rounding up would
-        // overflow or run past the end we found.
+        // Align best_start to HEAP_ALIGN. Reject the region if rounding up
+        // would overflow or run past the end we found.
         {
-            let align :: uint32 = 16u;
-            let rem :: uint32 = best_start % align;
+            let rem :: uint32 = best_start % (HEAP_ALIGN as uint32);
             if (rem != 0u) {
-                let pad :: uint32 = align - rem;
+                let pad :: uint32 = (HEAP_ALIGN as uint32) - rem;
                 if (best_start <= 0xFFFFFFFFu - pad) {
                     let aligned :: uint32 = best_start + pad;
                     if (aligned < best_end) {

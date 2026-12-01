@@ -64,10 +64,9 @@ func kmalloc :: (size :: usize) -> ptr[void] {
     // 16 bytes -> 16 bytes
     // 17 bytes -> 32 bytes
     {
-        let align :: const usize = 16uz;
-        let rem :: usize = size % align;
+        let rem :: usize = size % HEAP_ALIGN;
         if (rem > 0uz) {
-            size += (align - rem);
+            size += (HEAP_ALIGN - rem);
         }
     }
     let head :: uint32 = heap_start as uint32;
@@ -180,4 +179,119 @@ func kfree :: (p :: ptr[void]) -> void {
 
         head = header.next as uint32;
     }
+}
+
+func krealloc :: (p :: ptr[void], size :: usize) -> ptr[void] {
+    if (p == nullptr[void]) { return kmalloc(size); }
+    if (size == 0uz) { kfree(p); return nullptr[void]; }
+    if (heap_start == nullptr[void]) { return nullptr[void]; }
+
+    // Align the new size exactly like `kmalloc` does.
+    {
+        let rem :: usize = size % HEAP_ALIGN;
+        if (rem > 0uz) {
+            size += (HEAP_ALIGN - rem);
+        }
+    }
+
+    let target :: uint32 = p as uint32;
+    let heap_end_addr :: uint32 = heap_end as uint32;
+    let head :: uint32 = heap_start as uint32;
+
+    // Locate the block whose payload starts at `p`.
+    let header_ptr :: ptr[void] = nullptr[void];
+    let header :: HeapBlockHeader;
+    while (head < heap_end_addr) {
+        let cur :: HeapBlockHeader = get_heap_header(head as ptr[void]);
+        if (head + HEAP_BLOCK_HEADER_SIZE == target) {
+            header_ptr = head as ptr[void];
+            header = cur;
+            break;
+        }
+        head = cur.next as uint32;
+    }
+    if (header_ptr == nullptr[void]) { return nullptr[void]; }
+
+    let new_size :: uint32 = size as uint32;
+
+    // Same size: nothing to do.
+    if (new_size == header.size) { return p; }
+
+    // ---- Shrink in place: split off the tail as a free block. ----
+    if (new_size < header.size) {
+        let leftover :: uint32 = header.size - new_size;
+        if (leftover > HEAP_BLOCK_HEADER_SIZE) {
+            let old_next :: ptr[void] = header.next;
+            let new_header_ptr :: ptr[void] = (target + new_size) as ptr[void];
+
+            set_heap_header(new_header_ptr, HeapBlockHeader {
+                .prev = header_ptr,
+                .next = old_next,
+                .size = leftover - HEAP_BLOCK_HEADER_SIZE,
+                .is_free = true
+            });
+
+            header.size = new_size;
+            header.next = new_header_ptr;
+            set_heap_header(header_ptr, header);
+
+            if (old_next as uint32 < heap_end_addr) {
+                let after_header :: HeapBlockHeader = get_heap_header(old_next);
+                after_header.prev = new_header_ptr;
+                set_heap_header(old_next, after_header);
+            }
+        }
+        return p;
+    }
+
+    // ---- Grow in place by absorbing the following free block, if it fits. ----
+    if (header.next as uint32 < heap_end_addr) {
+        let next_header :: HeapBlockHeader = get_heap_header(header.next);
+        if (next_header.is_free) {
+            let total_payload :: uint32 = header.size + HEAP_BLOCK_HEADER_SIZE + next_header.size;
+
+            if (total_payload >= new_size) {
+                let block_end :: uint32 = (header.next as uint32) + HEAP_BLOCK_HEADER_SIZE + next_header.size;
+                let after_next :: ptr[void] = next_header.next;
+                let successor_prev :: ptr[void] = header_ptr;
+
+                if (block_end - (target + new_size) > HEAP_BLOCK_HEADER_SIZE) {
+                    // Partial absorb: leave the unused tail as a free block.
+                    let new_header_ptr :: ptr[void] = (target + new_size) as ptr[void];
+                    set_heap_header(new_header_ptr, HeapBlockHeader {
+                        .prev = header_ptr,
+                        .next = after_next,
+                        .size = block_end - (target + new_size) - HEAP_BLOCK_HEADER_SIZE,
+                        .is_free = true
+                    });
+
+                    header.size = new_size;
+                    header.next = new_header_ptr;
+                    successor_prev = new_header_ptr;
+                } else {
+                    // Absorb the whole next block.
+                    header.size = total_payload;
+                    header.next = after_next;
+                }
+
+                set_heap_header(header_ptr, header);
+
+                if (after_next as uint32 < heap_end_addr) {
+                    let after_header :: HeapBlockHeader = get_heap_header(after_next);
+                    after_header.prev = successor_prev;
+                    set_heap_header(after_next, after_header);
+                }
+
+                return p;
+            }
+        }
+    }
+
+    // ---- Fall back: allocate a new block, copy the old payload, free the old. ----
+    let new_ptr :: ptr[void] = kmalloc(size);
+    if (new_ptr == nullptr[void]) { return nullptr[void]; }
+
+    memcpy(new_ptr, p as ptr[const void], header.size as usize);
+    kfree(p);
+    return new_ptr;
 }
