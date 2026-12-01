@@ -181,7 +181,3 @@ func kfree :: (p :: ptr[void]) -> void {
         head = header.next as uint32;
     }
 }
-
-func kfree_all :: () -> void {
-    //heap_curr = heap_start;
-}
