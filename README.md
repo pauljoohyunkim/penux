@@ -1,12 +1,16 @@
 # penux - Paul's Entertainment-NUX
 
+![Penux Screenshot](./assets/screenshot.png)
+
 An operating system with stoooooooopid name.
 
 ## What is this?
 `penux` is a ring-0 monolithic operating system for x86 architecture written primarily in [PP](https://github.com/pauljoohyunkim/pp), my own custom programming language.
 
 ## What can it do?
-I am not sure... At least it prints stuff as of now!
+I am not sure... At least it prints stuff and responds to key presses of now!
+
+(Currently it contains memory management feature underneath however!)
 
 ## Build Guide
 Even though written in mostly assembly and PP language,
