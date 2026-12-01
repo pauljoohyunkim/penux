@@ -1,0 +1,6 @@
+// Symbols provided by as/boot.s
+//
+// boot.s only defines the multiboot header, the kernel stack, and the `_start`
+// entry point, which the linker script references directly. It exposes no
+// symbols that PP code calls, so this file intentionally declares nothing.
+extern let kernel_end :: uint8;

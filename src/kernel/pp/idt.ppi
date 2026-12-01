@@ -1,0 +1,16 @@
+packed struct idt_entry {
+    isr_low :: uint16;
+    kernel_cs :: uint16;
+    reserved :: uint8;
+    attriutes :: uint8;
+    isr_high :: uint16;
+}
+
+packed struct idtr {
+    limit :: uint16;
+    base :: uint32;
+}
+
+extern let idt :: [idt_entry : 256u];
+extern let idtr_val :: idtr;
+extern func fillIdtEntry :: (handler_addr :: uint32, n :: usize) -> void;
