@@ -184,3 +184,11 @@ func vga_terminal_putchar :: (c :: uint8, color :: uint8) -> void {
     }
 }
 
+// Draws a null-terminated string starting at the current terminal cursor.
+func vga_terminal_write_cstr :: (data :: ptr[const uint8], color :: uint8) -> void {
+    let len :: usize = strlen(data);
+    for (let i :: usize = 0uz; i < len; i += 1uz) {
+        vga_terminal_putchar(data[i], color);
+    }
+}
+
