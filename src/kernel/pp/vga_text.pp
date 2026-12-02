@@ -1,22 +1,3 @@
-enum VGA_Text_Mode_Color :: uint8 {
-    BLACK = 0uss,
-    BLUE = 1uss,
-    GREEN = 2uss,
-    CYAN = 3uss,
-    RED = 4uss,
-    MAGENTA = 5uss,
-    BROWN = 6uss,
-    LIGHT_GREY = 7uss,
-    DARK_GREY = 8uss,
-    LIGHT_BLUE = 9uss,
-    LIGHT_GREEN = 10uss,
-    LIGHT_CYAN = 11uss,
-    LIGHT_RED = 12uss,
-    LIGHT_MAGENTA = 13uss,
-    LIGHT_BROWN = 14uss,
-    WHITE = 15uss
-}
-
 lambda vga_entry_color :: (fg :: uint8, bg :: uint8) -> uint8 {
     return (fg as uint8) | (bg as uint8 << 4uss);
 }
@@ -41,7 +22,7 @@ let terminal_color :: uint8;
 func terminal_initialize :: () -> void {
     terminal_row = 0uz;
     terminal_column = 0uz;
-    terminal_color = vga_entry_color(VGA_Text_Mode_Color::LIGHT_GREY as uint8, VGA_Text_Mode_Color::BLACK as uint8);
+    terminal_color = vga_entry_color(VGA_Color::LIGHT_GRAY as uint8, VGA_Color::BLACK as uint8);
 
     for (let y :: usize = 0uz; y < VGA_HEIGHT; y += 1uz) {
         for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {

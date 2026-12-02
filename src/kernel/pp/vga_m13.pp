@@ -23,6 +23,8 @@ constant VGA_MODE13_FB_SIZE :: usize = VGA_MODE13_WIDTH * VGA_MODE13_HEIGHT;
 
 let vga_terminal_row :: usize;
 let vga_terminal_column :: usize;
+let vga_terminal_color :: uint8;
+let vga_background_color :: uint8;
 
 // Mode 0x13 register value sets
 constant VGA_M13_MISC_VAL :: uint8 = 0x63uss;
@@ -33,7 +35,7 @@ constant VGA_M13_CRTC_COUNT :: uint8 = 25uss;
 constant VGA_M13_GC_COUNT :: uint8 = 9uss;
 constant VGA_M13_AC_COUNT :: uint8 = 21uss;
 
-let vga_is_set :: bool = false;
+let vga_is_m13 :: bool = false;
 let vga_frame_buffer :: ptr[uint8] = VGA_MODE13_FB_ADDR as ptr[uint8];
 let vga_back_buffer :: ptr[uint8] = nullptr[uint8];
 
@@ -113,7 +115,17 @@ func vga_setup_mode13 :: () -> void {
     if (vga_back_buffer == nullptr[uint8]) {
         vga_back_buffer = kmalloc(VGA_MODE13_FB_SIZE) as ptr[uint8];
     }
-    vga_is_set = true;
+
+    vga_terminal_row = 0uz;
+    vga_terminal_column = 0uz;
+    vga_terminal_color = VGA_Color::WHITE as uint8;
+    vga_background_color = VGA_Color::BLACK as uint8;
+
+    vga_is_m13 = true;
+}
+
+func vga_terminal_setcolor :: (color :: uint8) -> void {
+    vga_terminal_color = color;
 }
 
 func vga_update :: () -> void {
@@ -132,6 +144,9 @@ func vga_fill_screen :: (color :: uint8) -> void {
     for (let i :: usize = 0uz; i < VGA_MODE13_FB_SIZE; i += 1uz) {
         vga_back_buffer[i] = color;
     }
+
+    // Remember the background so character cells can be cleared to it.
+    vga_background_color = color;
 }
 
 func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void {
@@ -160,17 +175,35 @@ func vga_putentryat :: (c :: uint8, color :: uint8, x :: usize, y :: usize) -> v
 constant VGA_TERMINAL_COLS :: usize = VGA_MODE13_WIDTH / CHAR_WIDTH;
 constant VGA_TERMINAL_ROWS :: usize = VGA_MODE13_HEIGHT / CHAR_HEIGHT;
 
+// Fills a `w` x `h` rectangle of pixels with `color`, clipped to the screen.
+func vga_fill_rect :: (pos_x :: usize, pos_y :: usize, w :: usize, h :: usize, color :: uint8) -> void {
+    for (let row :: usize = 0uz; row < h; row += 1uz) {
+        for (let col :: usize = 0uz; col < w; col += 1uz) {
+            let pix_x :: usize = pos_x + col;
+            let pix_y :: usize = pos_y + row;
+            if (pix_x < VGA_MODE13_WIDTH && pix_y < VGA_MODE13_HEIGHT) {
+                vga_back_buffer[VGA_MODE13_WIDTH * pix_y + pix_x] = color;
+            }
+        }
+    }
+}
+
 // Draws `c` at the current terminal cursor cell, advancing the cursor. Mirrors
 // `terminal_putchar`, but scales the character cell up to pixel coordinates for
-// `vga_putentryat`. The previous cell is intentionally not cleared.
-func vga_terminal_putchar :: (c :: uint8, color :: uint8) -> void {
+// `vga_putentryat`. The cell is first cleared to the background color, then the
+// glyph is drawn and the frame is pushed to the VGA framebuffer. This is a
+// convenience path, not a speed-optimized one (it updates on every character).
+func vga_terminal_putchar :: (c :: uint8) -> void {
     if (c == '\n') {
         vga_terminal_column = 0uz;
         vga_terminal_row += 1uz;
     } else if (c == '\r') {
         vga_terminal_column = 0uz;
     } else {
-        vga_putentryat(c, color, vga_terminal_column * CHAR_WIDTH, vga_terminal_row * CHAR_HEIGHT);
+        let cell_x :: usize = vga_terminal_column * CHAR_WIDTH;
+        let cell_y :: usize = vga_terminal_row * CHAR_HEIGHT;
+        vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
+        vga_putentryat(c, vga_terminal_color, cell_x, cell_y);
         vga_terminal_column += 1uz;
         if (vga_terminal_column == VGA_TERMINAL_COLS) {
             vga_terminal_column = 0uz;
@@ -185,17 +218,17 @@ func vga_terminal_putchar :: (c :: uint8, color :: uint8) -> void {
 }
 
 // Draws a null-terminated string starting at the current terminal cursor.
-func vga_terminal_write_cstr :: (data :: ptr[const uint8], color :: uint8) -> void {
+func vga_terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
     let len :: usize = strlen(data);
     for (let i :: usize = 0uz; i < len; i += 1uz) {
-        vga_terminal_putchar(data[i], color);
+        vga_terminal_putchar(data[i]);
     }
 }
 
 // String is only to be used after setting up heap.
-func vga_terminal_write_string :: (data :: const string&, color :: uint8) -> void {
+func vga_terminal_write_string :: (data :: const string&) -> void {
     let len :: const usize = #data;
     for (let i :: usize = 0uz; i < len; i += 1uz) {
-        vga_terminal_putchar(data[i], color);
+        vga_terminal_putchar(data[i]);
     }
 }

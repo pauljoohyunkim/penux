@@ -1,0 +1,4 @@
+extern func kprint_cstr :: (data :: ptr[const uint8]) -> void;
+extern func kprint_putchar :: (c :: uint8) -> void;
+extern func kprint_setcolor :: (color :: uint8) -> void;
+extern func kprint_string :: (data :: const string&) -> void;

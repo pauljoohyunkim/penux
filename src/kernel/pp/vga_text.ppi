@@ -1,4 +1,5 @@
 extern func terminal_initialize :: () -> void;
+extern func terminal_setcolor :: (color :: uint8) -> void;
 extern func terminal_putchar :: (c :: uint8) -> void;
 extern func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void;
 extern func terminal_write_cstr :: (data :: ptr[const uint8]) -> void;

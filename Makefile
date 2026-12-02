@@ -8,7 +8,7 @@ SRC=src
 OUTPUT=output
 
 # Order matters here!
-PPIFLAGS = --ppi $(SRC)/kernel/pp/tty.ppi \
+PPIFLAGS = --ppi $(SRC)/kernel/pp/vga_text.ppi \
 		   --ppi $(SRC)/kernel/pp/gdt.ppi \
 		   --ppi $(SRC)/kernel/pp/idt.ppi \
 		   --ppi $(SRC)/kernel/pp/io_kb.ppi \
@@ -19,8 +19,9 @@ PPIFLAGS = --ppi $(SRC)/kernel/pp/tty.ppi \
 		   --ppi $(SRC)/kernel/pp/runtime_as.ppi \
 		   --ppi $(SRC)/kernel/pp/heap.ppi \
 		   --ppi $(SRC)/kernel/pp/linker_ld.ppi \
-		   --ppi $(SRC)/kernel/pp/vga.ppi \
+		   --ppi $(SRC)/kernel/pp/vga_m13.ppi \
 		   --ppi $(SRC)/kernel/pp/vga_font.ppi \
+		   --ppi $(SRC)/kernel/pp/print.ppi \
 		   --ppi $(SRC)/plibc/pp/string.ppi \
 		   --ppi $(SRC)/plibc/pp/stdlib.ppi
 

@@ -223,27 +223,29 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
             }
 
             if (is_release) {
-                terminal_write_string("Rls ");
+                kprint_string("Rls ");
             }
             let ascii :: uint8 = scancode_to_ascii(scancode);
             if (ascii != 0uss) {
-                terminal_write(@ascii as ptr[const uint8], 1uz);
+                kprint_putchar(ascii);
             } else {
-                terminal_write_string("<Unprintable>");
+                kprint_string("<Unprintable>");
             }
 
             // If you press 'v', the screen turns into VGA video mode, and fills the screen in red for now
             if (ascii == 'v' && !is_release) {
-                if (!vga_is_set) {
+                if (!vga_is_m13) {
                     vga_setup_mode13();
                 }
                 let vga_string :: string = "Hello!\n";
                 vga_fill_screen(VGA_Color::YELLOW as uint8);
-                vga_terminal_putchar('A', VGA_Color::BLUE as uint8);
-                vga_terminal_putchar('B', VGA_Color::BLUE as uint8);
-                vga_terminal_write_string(vga_string, VGA_Color::CYAN as uint8);
-                vga_terminal_write_string(vga_string, VGA_Color::RED as uint8);
-                vga_update();
+                kprint_setcolor(VGA_Color::BLUE as uint8);
+                kprint_putchar('A');
+                kprint_putchar('B');
+                kprint_setcolor(VGA_Color::CYAN as uint8);
+                kprint_string(vga_string);
+                kprint_setcolor(VGA_Color::RED as uint8);
+                kprint_string(vga_string);
             }
         } else {
             halt_until_interrupt();
