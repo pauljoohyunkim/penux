@@ -221,10 +221,14 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
             }
 
             // If you press 'v', the screen turns into VGA video mode, and fills the screen in red for now
-            if (ascii == 'v') {
-                vga_setup_mode13();
+            if (ascii == 'v' && !is_release) {
+                if (!vga_is_set) {
+                    vga_setup_mode13();
+                }
                 vga_fill_screen(14uss);
                 vga_put_char(0uz, 0uz, 1uss, 'A');
+                vga_put_char(8uz, 0uz, 1uss, 'B');
+                vga_update();
             }
         } else {
             halt_until_interrupt();

@@ -30,7 +30,9 @@ constant VGA_M13_CRTC_COUNT :: uint8 = 25uss;
 constant VGA_M13_GC_COUNT :: uint8 = 9uss;
 constant VGA_M13_AC_COUNT :: uint8 = 21uss;
 
+let vga_is_set :: bool = false;
 let vga_frame_buffer :: ptr[uint8] = VGA_MODE13_FB_ADDR as ptr[uint8];
+let vga_back_buffer :: ptr[uint8] = nullptr[uint8];
 
 func write_regs :: (idx_port :: uint16, data_port :: uint16, vals :: ptr[const uint8], count :: uint8) -> void {
     for (let i :: uint8 = 0uss; i < count; i += 1uss) {
@@ -103,20 +105,38 @@ func vga_setup_mode13 :: () -> void {
     outb(VGA_IO_PORTS::VGA_AC_INDEX_DATA as uint16, VGA_AC_PALETTE_ENABLE);
 
     outb(VGA_IO_PORTS::VGA_DAC_MASK as uint16, VGA_M13_DAC_MASK);
+
+    // Allocate back buffer
+    if (vga_back_buffer == nullptr[uint8]) {
+        vga_back_buffer = kmalloc(VGA_MODE13_FB_SIZE) as ptr[uint8];
+    }
+    vga_is_set = true;
+}
+
+func vga_update :: () -> void {
+    // Optimization by copying 32bit at a time
+    let vga_frame_buffer_puint32 :: ptr[uint32] = vga_frame_buffer as ptr[uint32];
+    let vga_back_buffer_puint32 :: ptr[uint32] = vga_back_buffer as ptr[uint32];
+
+    let n_iter :: usize = VGA_MODE13_FB_SIZE / 4uz;
+
+    for (let i :: usize = 0uz; i < n_iter; i += 1uz) {
+        vga_frame_buffer_puint32[i] = vga_back_buffer_puint32[i];
+    }
 }
 
 func vga_fill_screen :: (color :: uint8) -> void {
     for (let i :: usize = 0uz; i < VGA_MODE13_FB_SIZE; i += 1uz) {
-        vga_frame_buffer[i] = color;
+        vga_back_buffer[i] = color;
     }
 }
 
 func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void {
-    vga_frame_buffer[VGA_MODE13_WIDTH * pos_y + pos_x] = color;
+    vga_back_buffer[VGA_MODE13_WIDTH * pos_y + pos_x] = color;
 }
 
 func vga_put_char :: (pos_x :: usize, pos_y :: usize, color :: uint8, char :: uint8) -> void {
-    let char_font :: const [uint8 : 16u]& = vga_fonts[char as usize];
+    let char_font :: const [uint8 : CHAR_HEIGHT]& = vga_fonts[char as usize];
 
     for (let row :: usize = 0uz; row < #char_font; row += 1uz) {
         let bits :: uint8 = char_font[row];
@@ -126,9 +146,10 @@ func vga_put_char :: (pos_x :: usize, pos_y :: usize, color :: uint8, char :: ui
                 let x :: usize = pos_x + col;
                 let y :: usize = pos_y + row;
                 if (x < VGA_MODE13_WIDTH && y < VGA_MODE13_HEIGHT) {
-                    vga_frame_buffer[VGA_MODE13_WIDTH * y + x] = color;
+                    vga_back_buffer[VGA_MODE13_WIDTH * y + x] = color;
                 }
             }
         }
     }
 }
+

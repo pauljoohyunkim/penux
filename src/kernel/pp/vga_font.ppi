@@ -1,1 +1,3 @@
-extern let vga_fonts :: [[uint8 : 16u] : 128u];
+constant CHAR_WIDTH :: usize = 8uz;
+constant CHAR_HEIGHT :: usize = 16uz;
+extern let vga_fonts :: [[uint8 : CHAR_HEIGHT] : 128u];
