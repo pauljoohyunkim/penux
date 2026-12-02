@@ -225,9 +225,9 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                 if (!vga_is_set) {
                     vga_setup_mode13();
                 }
-                vga_fill_screen(14uss);
-                vga_put_char(0uz, 0uz, 1uss, 'A');
-                vga_put_char(8uz, 0uz, 1uss, 'B');
+                vga_fill_screen(VGA_Color::YELLOW as uint8);
+                vga_put_char(0uz, 0uz, VGA_Color::BLUE as uint8, 'A');
+                vga_put_char(8uz, 0uz, VGA_Color::BLUE as uint8, 'B');
                 vga_update();
             }
         } else {

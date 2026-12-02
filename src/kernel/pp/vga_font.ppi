@@ -1,3 +1,22 @@
 constant CHAR_WIDTH :: usize = 8uz;
 constant CHAR_HEIGHT :: usize = 16uz;
 extern let vga_fonts :: [[uint8 : CHAR_HEIGHT] : 128u];
+
+enum VGA_Color :: uint8 {
+    BLACK,
+    BLUE,
+    GREEN,
+    CYAN,
+    RED,
+    MAGENTA,
+    BROWN,
+    LIGHT_GRAY,
+    DARK_GRAY,
+    LIGHT_BLUE,
+    LIGHT_GREEN,
+    LIGHT_CYAN,
+    LIGHT_RED,
+    LIGHT_MAGENTA,
+    YELLOW,
+    WHITE
+}
