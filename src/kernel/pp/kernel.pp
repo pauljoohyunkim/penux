@@ -190,6 +190,20 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
         }
     }
 
+    // String/List can be used now, but scope-guard it.
+
+
+
+
+
+
+
+
+
+
+
+
+
     // Keyboard Press Ring Buffer Consumer
     while (true) {
         if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
@@ -225,12 +239,12 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                 if (!vga_is_set) {
                     vga_setup_mode13();
                 }
-                let vga_text :: const [uint8 : 8u] = @"Hello!\n";
+                let vga_string :: string = "Hello!\n";
                 vga_fill_screen(VGA_Color::YELLOW as uint8);
                 vga_terminal_putchar('A', VGA_Color::BLUE as uint8);
                 vga_terminal_putchar('B', VGA_Color::BLUE as uint8);
-                vga_terminal_write_cstr(@vga_text[0uz], VGA_Color::CYAN as uint8);
-                vga_terminal_write_cstr(@vga_text[0uz], VGA_Color::CYAN as uint8);
+                vga_terminal_write_string(vga_string, VGA_Color::CYAN as uint8);
+                vga_terminal_write_string(vga_string, VGA_Color::RED as uint8);
                 vga_update();
             }
         } else {

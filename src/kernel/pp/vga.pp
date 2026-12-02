@@ -192,3 +192,10 @@ func vga_terminal_write_cstr :: (data :: ptr[const uint8], color :: uint8) -> vo
     }
 }
 
+// String is only to be used after setting up heap.
+func vga_terminal_write_string :: (data :: const string&, color :: uint8) -> void {
+    let len :: const usize = #data;
+    for (let i :: usize = 0uz; i < len; i += 1uz) {
+        vga_terminal_putchar(data[i], color);
+    }
+}
