@@ -110,3 +110,8 @@ func vga_fill_screen :: (color :: uint8) -> void {
         vga_frame_buffer[i] = color;
     }
 }
+
+func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void {
+    vga_frame_buffer[VGA_MODE13_WIDTH * pos_y + pos_x] = color;
+}
+
