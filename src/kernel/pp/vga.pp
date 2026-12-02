@@ -21,6 +21,9 @@ constant VGA_MODE13_WIDTH :: usize = 320uz;
 constant VGA_MODE13_HEIGHT :: usize = 200uz;
 constant VGA_MODE13_FB_SIZE :: usize = VGA_MODE13_WIDTH * VGA_MODE13_HEIGHT;
 
+let vga_terminal_row :: usize;
+let vga_terminal_column :: usize;
+
 // Mode 0x13 register value sets
 constant VGA_M13_MISC_VAL :: uint8 = 0x63uss;
 constant VGA_M13_DAC_MASK :: uint8 = 0xFFuss;
@@ -135,21 +138,49 @@ func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void {
     vga_back_buffer[VGA_MODE13_WIDTH * pos_y + pos_x] = color;
 }
 
-func vga_put_char :: (pos_x :: usize, pos_y :: usize, color :: uint8, char :: uint8) -> void {
-    let char_font :: const [uint8 : CHAR_HEIGHT]& = vga_fonts[char as usize];
+func vga_putentryat :: (c :: uint8, color :: uint8, x :: usize, y :: usize) -> void {
+    let char_font :: const [uint8 : CHAR_HEIGHT]& = vga_fonts[c as usize];
 
     for (let row :: usize = 0uz; row < #char_font; row += 1uz) {
         let bits :: uint8 = char_font[row];
         for (let col :: usize = 0uz; col < 8uz; col += 1uz) {
             let shift :: uint8 = (7uz - col) as uint8;
             if ((bits & (1uss << shift)) != 0uss) {
-                let x :: usize = pos_x + col;
-                let y :: usize = pos_y + row;
-                if (x < VGA_MODE13_WIDTH && y < VGA_MODE13_HEIGHT) {
-                    vga_back_buffer[VGA_MODE13_WIDTH * y + x] = color;
+                let pix_x :: usize = x + col;
+                let pix_y :: usize = y + row;
+                if (pix_x < VGA_MODE13_WIDTH && pix_y < VGA_MODE13_HEIGHT) {
+                    vga_back_buffer[VGA_MODE13_WIDTH * pix_y + pix_x] = color;
                 }
             }
         }
+    }
+}
+
+// Number of character cells that fit across / down the mode-13 screen.
+constant VGA_TERMINAL_COLS :: usize = VGA_MODE13_WIDTH / CHAR_WIDTH;
+constant VGA_TERMINAL_ROWS :: usize = VGA_MODE13_HEIGHT / CHAR_HEIGHT;
+
+// Draws `c` at the current terminal cursor cell, advancing the cursor. Mirrors
+// `terminal_putchar`, but scales the character cell up to pixel coordinates for
+// `vga_putentryat`. The previous cell is intentionally not cleared.
+func vga_terminal_putchar :: (c :: uint8, color :: uint8) -> void {
+    if (c == '\n') {
+        vga_terminal_column = 0uz;
+        vga_terminal_row += 1uz;
+    } else if (c == '\r') {
+        vga_terminal_column = 0uz;
+    } else {
+        vga_putentryat(c, color, vga_terminal_column * CHAR_WIDTH, vga_terminal_row * CHAR_HEIGHT);
+        vga_terminal_column += 1uz;
+        if (vga_terminal_column == VGA_TERMINAL_COLS) {
+            vga_terminal_column = 0uz;
+            vga_terminal_row += 1uz;
+        }
+    }
+
+    // Park the cursor on the last row once it advances past the screen.
+    if (vga_terminal_row == VGA_TERMINAL_ROWS) {
+        vga_terminal_row = VGA_TERMINAL_ROWS - 1uz;
     }
 }
 

@@ -1,20 +1,20 @@
-enum VGA_COLOR :: uint8 {
-    VGA_COLOR_BLACK = 0uss,
-	VGA_COLOR_BLUE = 1uss,
-	VGA_COLOR_GREEN = 2uss,
-	VGA_COLOR_CYAN = 3uss,
-	VGA_COLOR_RED = 4uss,
-	VGA_COLOR_MAGENTA = 5uss,
-	VGA_COLOR_BROWN = 6uss,
-	VGA_COLOR_LIGHT_GREY = 7uss,
-	VGA_COLOR_DARK_GREY = 8uss,
-	VGA_COLOR_LIGHT_BLUE = 9uss,
-	VGA_COLOR_LIGHT_GREEN = 10uss,
-	VGA_COLOR_LIGHT_CYAN = 11uss,
-	VGA_COLOR_LIGHT_RED = 12uss,
-	VGA_COLOR_LIGHT_MAGENTA = 13uss,
-	VGA_COLOR_LIGHT_BROWN = 14uss,
-	VGA_COLOR_WHITE = 15uss
+enum VGA_Text_Mode_Color :: uint8 {
+    BLACK = 0uss,
+    BLUE = 1uss,
+    GREEN = 2uss,
+    CYAN = 3uss,
+    RED = 4uss,
+    MAGENTA = 5uss,
+    BROWN = 6uss,
+    LIGHT_GREY = 7uss,
+    DARK_GREY = 8uss,
+    LIGHT_BLUE = 9uss,
+    LIGHT_GREEN = 10uss,
+    LIGHT_CYAN = 11uss,
+    LIGHT_RED = 12uss,
+    LIGHT_MAGENTA = 13uss,
+    LIGHT_BROWN = 14uss,
+    WHITE = 15uss
 }
 
 lambda vga_entry_color :: (fg :: uint8, bg :: uint8) -> uint8 {
@@ -41,7 +41,7 @@ let terminal_color :: uint8;
 func terminal_initialize :: () -> void {
     terminal_row = 0uz;
     terminal_column = 0uz;
-    terminal_color = vga_entry_color(VGA_COLOR::VGA_COLOR_LIGHT_GREY as uint8, VGA_COLOR::VGA_COLOR_BLACK as uint8);
+    terminal_color = vga_entry_color(VGA_Text_Mode_Color::LIGHT_GREY as uint8, VGA_Text_Mode_Color::BLACK as uint8);
 
     for (let y :: usize = 0uz; y < VGA_HEIGHT; y += 1uz) {
         for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {
