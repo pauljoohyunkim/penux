@@ -223,15 +223,13 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
             }
 
             if (is_release) {
-                let text :: [uint8 : 5u] = @"Rls ";
-                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+                terminal_write_string("Rls ");
             }
             let ascii :: uint8 = scancode_to_ascii(scancode);
             if (ascii != 0uss) {
                 terminal_write(@ascii as ptr[const uint8], 1uz);
             } else {
-                let text :: [uint8 : 14u] = @"<Unprintable>";
-                terminal_write_cstr(@text[0uz] as ptr[const uint8]);
+                terminal_write_string("<Unprintable>");
             }
 
             // If you press 'v', the screen turns into VGA video mode, and fills the screen in red for now

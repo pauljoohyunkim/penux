@@ -146,7 +146,7 @@ func terminal_write_uint32 :: (value :: uint32) -> void {
     }
 }
 
-func terminal_write_string :: (data :: const string&, color :: uint8) -> void {
+func terminal_write_string :: (data :: const string&) -> void {
     let len :: const usize = #data;
     for (let i :: usize = 0uz; i < len; i += 1uz) {
         terminal_putchar(data[i]);
