@@ -19,6 +19,7 @@ PPIFLAGS = --ppi $(SRC)/kernel/pp/tty.ppi \
 		   --ppi $(SRC)/kernel/pp/runtime_as.ppi \
 		   --ppi $(SRC)/kernel/pp/heap.ppi \
 		   --ppi $(SRC)/kernel/pp/linker_ld.ppi \
+		   --ppi $(SRC)/kernel/pp/vga.ppi \
 		   --ppi $(SRC)/libk/pp/string.ppi \
 		   --ppi $(SRC)/libk/pp/stdlib.ppi
 

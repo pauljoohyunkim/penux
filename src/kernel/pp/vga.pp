@@ -1,0 +1,112 @@
+
+enum VGA_IO_PORTS :: uint16 {
+    VGA_AC_INDEX_DATA   = 0x3C0us,
+    VGA_MISC_WRITE      = 0x3C2us,
+    VGA_SEQ_INDEX       = 0x3C4us,
+    VGA_SEQ_DATA        = 0x3C5us,
+    VGA_DAC_MASK        = 0x3C6us,
+    VGA_DAC_WRITE_INDEX = 0x3C8us,
+    VGA_DAC_DATA        = 0x3C9us,
+    VGA_GC_INDEX        = 0x3CEus,
+    VGA_GC_DATA         = 0x3CFus,
+    VGA_CRTC_INDEX      = 0x3D4us,
+    VGA_CRTC_DATA       = 0x3D5us,
+    VGA_INPUT_STAT_1    = 0x3DAus
+}
+
+constant VGA_AC_PALETTE_ENABLE :: uint8 = 0x20uss;
+
+constant VGA_MODE13_FB_ADDR :: uint32 = 0xA0000u;
+constant VGA_MODE13_WIDTH :: usize = 320uz;
+constant VGA_MODE13_HEIGHT :: usize = 200uz;
+constant VGA_MODE13_FB_SIZE :: usize = VGA_MODE13_WIDTH * VGA_MODE13_HEIGHT;
+
+// Mode 0x13 register value sets
+constant VGA_M13_MISC_VAL :: uint8 = 0x63uss;
+constant VGA_M13_DAC_MASK :: uint8 = 0xFFuss;
+
+constant VGA_M13_SEQ_COUNT :: uint8 = 5uss;
+constant VGA_M13_CRTC_COUNT :: uint8 = 25uss;
+constant VGA_M13_GC_COUNT :: uint8 = 9uss;
+constant VGA_M13_AC_COUNT :: uint8 = 21uss;
+
+let vga_frame_buffer :: ptr[uint8] = VGA_MODE13_FB_ADDR as ptr[uint8];
+
+func write_regs :: (idx_port :: uint16, data_port :: uint16, vals :: ptr[const uint8], count :: uint8) -> void {
+    for (let i :: uint8 = 0uss; i < count; i += 1uss) {
+        outb(idx_port, i);
+        outb(data_port, vals[i as usize]);
+    }
+}
+
+func vga_setup_mode13 :: () -> void {
+    // http://www.osdever.net/FreeVGA/vga/seqreg.htm
+    let seq_vals :: const [uint8 : VGA_M13_SEQ_COUNT] = [uint8 : VGA_M13_SEQ_COUNT;
+        0x03uss,        
+        0x01uss,        // Dot mode: 8 dots per character
+        0x0Fuss,        // Enable all memory plane for writing
+        0x00uss,
+        0x0Euss         // Chain 4 + sequential access in bitmap + extended memory 64kb -> 256kb
+    ];
+
+    // http://www.osdever.net/FreeVGA/vga/crtcreg.htm
+    let crtc_vals :: const [uint8 : VGA_M13_CRTC_COUNT] = [uint8 : VGA_M13_CRTC_COUNT;
+        0x5Fuss, 0x4Fuss, 0x50uss, 0x82uss, 0x54uss, 0x80uss, 0xBFuss, 0x1Fuss,
+        0x00uss, 0x41uss, 0x00uss, 0x00uss, 0x00uss, 0x00uss, 0x00uss, 0x00uss,
+        0x9Cuss, 0x0Euss, 0x8Fuss, 0x28uss, 0x40uss, 0x96uss, 0xB9uss, 0xA3uss,
+        0xFFuss
+    ];
+
+    // http://www.osdever.net/FreeVGA/vga/graphreg.htm
+    let gc_vals :: const [uint8 : VGA_M13_GC_COUNT] = [uint8 : VGA_M13_GC_COUNT;
+        0x00uss, 0x00uss, 0x00uss, 0x00uss, 0x00uss, 0x40uss, 0x05uss, 0x0Fuss,
+        0xFFuss
+    ];
+
+    // http://www.osdever.net/FreeVGA/vga/attrreg.htm
+    let ac_vals :: const [uint8 : VGA_M13_AC_COUNT] = [uint8 : VGA_M13_AC_COUNT;
+        0x00uss, 0x01uss, 0x02uss, 0x03uss, 0x04uss, 0x05uss, 0x06uss, 0x07uss,
+        0x08uss, 0x09uss, 0x0Auss, 0x0Buss, 0x0Cuss, 0x0Duss, 0x0Euss, 0x0Fuss,
+        0x41uss, 0x00uss, 0x0Fuss, 0x00uss, 0x00uss
+    ];
+
+    // 1. Set misc output
+    outb(VGA_IO_PORTS::VGA_MISC_WRITE as uint16, VGA_M13_MISC_VAL);
+
+    // 2. Sequencer
+    write_regs(VGA_IO_PORTS::VGA_SEQ_INDEX as uint16, VGA_IO_PORTS::VGA_SEQ_DATA as uint16, @seq_vals[0uz], VGA_M13_SEQ_COUNT);
+
+    // 3. Unlock CRTC registers
+    outb(VGA_IO_PORTS::VGA_CRTC_INDEX as uint16, 0x11uss);
+    let crtc11 :: uint8 = inb(VGA_IO_PORTS::VGA_CRTC_DATA as uint16);
+    outb(VGA_IO_PORTS::VGA_CRTC_DATA as uint16, (crtc11 & (~0x80uss)));
+
+    write_regs(VGA_IO_PORTS::VGA_CRTC_INDEX as uint16, VGA_IO_PORTS::VGA_CRTC_DATA as uint16, @crtc_vals[0uz], VGA_M13_CRTC_COUNT);
+
+    outb(VGA_IO_PORTS::VGA_CRTC_INDEX as uint16, 0x11uss);
+    crtc11 = inb(VGA_IO_PORTS::VGA_CRTC_DATA as uint16);
+    outb(VGA_IO_PORTS::VGA_CRTC_DATA as uint16, (crtc11 & 0x80uss));
+
+    // 4. Graphics Controller
+    write_regs(VGA_IO_PORTS::VGA_GC_INDEX as uint16, VGA_IO_PORTS::VGA_GC_DATA as uint16, @gc_vals[0uz], VGA_M13_GC_COUNT);
+
+    // 5. Attribute Controller registers
+    for (let i :: uint8 = 0uss; i < VGA_M13_AC_COUNT; i += 1uss) {
+        // Reset flip-flop via 0x3DA first
+        inb(VGA_IO_PORTS::VGA_INPUT_STAT_1 as uint16);
+        outb(VGA_IO_PORTS::VGA_AC_INDEX_DATA as uint16, i);
+        outb(VGA_IO_PORTS::VGA_AC_INDEX_DATA as uint16, ac_vals[i as usize]);
+    }
+
+    // Re-enable display output on AC
+    inb(VGA_IO_PORTS::VGA_INPUT_STAT_1 as uint16);
+    outb(VGA_IO_PORTS::VGA_AC_INDEX_DATA as uint16, VGA_AC_PALETTE_ENABLE);
+
+    outb(VGA_IO_PORTS::VGA_DAC_MASK as uint16, VGA_M13_DAC_MASK);
+}
+
+func vga_fill_screen :: (color :: uint8) -> void {
+    for (let i :: usize = 0uz; i < VGA_MODE13_FB_SIZE; i += 1uz) {
+        vga_frame_buffer[i] = color;
+    }
+}

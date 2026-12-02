@@ -219,6 +219,12 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                 let text :: [uint8 : 14u] = @"<Unprintable>";
                 terminal_write_cstr(@text[0uz] as ptr[const uint8]);
             }
+
+            // If you press 'v', the screen turns into VGA video mode, and fills the screen in red for now
+            if (ascii == 'v') {
+                vga_setup_mode13();
+                vga_fill_screen(4uss);
+            }
         } else {
             halt_until_interrupt();
         }
