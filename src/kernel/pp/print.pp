@@ -16,6 +16,15 @@ func kprint_putchar :: (c :: uint8) -> void {
     }
 }
 
+func kprint_remove_last :: () -> void {
+    if (vga_is_m13) {
+        vga_terminal_remove_last();
+        vga_update();
+    } else {
+        terminal_remove_last();
+    }
+}
+
 func kprint_setcolor :: (color :: uint8) -> void {
     if (vga_is_m13) {
         vga_terminal_setcolor(color);

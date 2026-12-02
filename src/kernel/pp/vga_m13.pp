@@ -188,11 +188,6 @@ func vga_fill_rect :: (pos_x :: usize, pos_y :: usize, w :: usize, h :: usize, c
     }
 }
 
-// Scrolls the terminal up by one character cell: every pixel row below the top
-// cell is moved up by `CHAR_HEIGHT` rows, and the vacated bottom cell is cleared
-// to the background color. The move is done a 32-bit word at a time (like
-// `vga_update`) over the contiguous back buffer; forward copy is safe because the
-// destination precedes the source.
 func vga_terminal_push_line :: () -> void {
     let vga_back_buffer_puint32 :: ptr[uint32] = vga_back_buffer as ptr[uint32];
 
@@ -236,6 +231,25 @@ func vga_terminal_putchar :: (c :: uint8) -> void {
         vga_terminal_push_line();
         vga_terminal_row = VGA_TERMINAL_ROWS - 1uz;
     }
+}
+
+// Removes the last written character: moves the cursor back one cell and clears
+// it to the background color. No-op when the cursor is at the very start of the
+// screen. Scrolled-off lines are not restored.
+func vga_terminal_remove_last :: () -> void {
+    if (vga_terminal_column == 0uz) {
+        if (vga_terminal_row == 0uz) {
+            return;
+        }
+        vga_terminal_row -= 1uz;
+        vga_terminal_column = VGA_TERMINAL_COLS - 1uz;
+    } else {
+        vga_terminal_column -= 1uz;
+    }
+
+    let cell_x :: usize = vga_terminal_column * CHAR_WIDTH;
+    let cell_y :: usize = vga_terminal_row * CHAR_HEIGHT;
+    vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
 }
 
 // Draws a null-terminated string starting at the current terminal cursor.

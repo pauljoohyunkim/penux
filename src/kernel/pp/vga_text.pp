@@ -74,6 +74,23 @@ func terminal_putchar :: (c :: uint8) -> void {
     }
 }
 
+// Removes the last written character: moves the cursor back one cell and clears
+// it. No-op when the cursor is at the very start of the screen. Scrolled-off
+// lines are not restored.
+func terminal_remove_last :: () -> void {
+    if (terminal_column == 0uz) {
+        if (terminal_row == 0uz) {
+            return;
+        }
+        terminal_row -= 1uz;
+        terminal_column = VGA_WIDTH - 1uz;
+    } else {
+        terminal_column -= 1uz;
+    }
+
+    terminal_putentryat(' ', terminal_color, terminal_column, terminal_row);
+}
+
 func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {
     for (let i :: usize = 0uz; i < size; i += 1uz) {
         terminal_putchar(data[i]);

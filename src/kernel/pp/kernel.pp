@@ -192,17 +192,15 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
 
     // String/List can be used now, but scope-guard it.
 
-
-
-
-
-
-
-
-
-
-
-
+    // Set up 0x13 VGA mode for graphics mode
+    if (!vga_is_m13) {
+        vga_setup_mode13();
+    }
+    vga_fill_screen(VGA_Color::WHITE as uint8);
+    {
+        kprint_setcolor(VGA_Color::BLACK as uint8);
+        kprint_string("13h VGA mode activated\n");
+    }
 
     // Keyboard Press Ring Buffer Consumer
     while (true) {
@@ -220,32 +218,20 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                     shifted = !is_release;
                     continue;
                 }
+                if (basecode == KeyBaseCode::BACKSPACE as uint8 && !is_release) {
+                    kprint_remove_last();
+                    continue;
+                }
             }
 
             if (is_release) {
-                kprint_string("Rls ");
+                continue;
             }
             let ascii :: uint8 = scancode_to_ascii(scancode);
             if (ascii != 0uss) {
                 kprint_putchar(ascii);
             } else {
                 kprint_string("<Unprintable>");
-            }
-
-            // If you press 'v', the screen turns into VGA video mode, and fills the screen in red for now
-            if (ascii == 'v' && !is_release) {
-                if (!vga_is_m13) {
-                    vga_setup_mode13();
-                }
-                let vga_string :: string = "Hello!\n";
-                vga_fill_screen(VGA_Color::YELLOW as uint8);
-                kprint_setcolor(VGA_Color::BLUE as uint8);
-                kprint_putchar('A');
-                kprint_putchar('B');
-                kprint_setcolor(VGA_Color::CYAN as uint8);
-                kprint_string(vga_string);
-                kprint_setcolor(VGA_Color::RED as uint8);
-                kprint_string(vga_string);
             }
         } else {
             halt_until_interrupt();

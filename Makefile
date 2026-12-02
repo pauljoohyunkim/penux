@@ -22,6 +22,7 @@ PPIFLAGS = --ppi $(SRC)/kernel/pp/vga_text.ppi \
 		   --ppi $(SRC)/kernel/pp/vga_m13.ppi \
 		   --ppi $(SRC)/kernel/pp/vga_font.ppi \
 		   --ppi $(SRC)/kernel/pp/print.ppi \
+		   --ppi $(SRC)/kernel/pp/shell/shell.ppi \
 		   --ppi $(SRC)/plibc/pp/string.ppi \
 		   --ppi $(SRC)/plibc/pp/stdlib.ppi
 
@@ -29,15 +30,17 @@ TARGET=$(OUTPUT)/penux
 
 AS_KERNEL_SRCS=$(wildcard $(SRC)/kernel/as/*.s)
 PP_KERNEL_SRCS=$(wildcard $(SRC)/kernel/pp/*.pp)
+PP_KERNEL_SHELL_SRCS=$(wildcard $(SRC)/kernel/pp/shell/*.pp)
 AS_KERNEL_OBJS=$(patsubst $(SRC)/kernel/as/%.s, $(SRC)/kernel/as/%.o, $(AS_KERNEL_SRCS))
 PP_KERNEL_OBJS=$(patsubst $(SRC)/kernel/pp/%.pp, $(SRC)/kernel/pp/%.o, $(PP_KERNEL_SRCS))
+PP_KERNEL_SHELL_OBJS=$(patsubst $(SRC)/kernel/pp/shell/%.pp, $(SRC)/kernel/pp/shell/%.o, $(PP_KERNEL_SHELL_SRCS))
 
 PP_PLIBC_SRCS=$(wildcard $(SRC)/plibc/pp/*.pp)
 PP_PLIBC_OBJS=$(patsubst $(SRC)/plibc/pp/%.pp, $(SRC)/plibc/pp/%.o, $(PP_PLIBC_SRCS))
 
 penux: $(TARGET)
 
-$(TARGET): $(AS_KERNEL_OBJS) $(PP_KERNEL_OBJS) $(PP_PLIBC_OBJS)
+$(TARGET): $(AS_KERNEL_OBJS) $(PP_KERNEL_OBJS) $(PP_PLIBC_OBJS) $(PP_KERNEL_SHELL_OBJS)
 	$(CC) -T $(SRC)/kernel/linker.ld -o $@ -ffreestanding -O2 -nostdlib $^ -lgcc
 
 $(SRC)/kernel/as/%.o: $(SRC)/kernel/as/%.s
@@ -46,10 +49,13 @@ $(SRC)/kernel/as/%.o: $(SRC)/kernel/as/%.s
 $(SRC)/kernel/pp/%.o: $(SRC)/kernel/pp/%.pp
 	$(PPLANG) $(PPCFLAGS) $(PPIFLAGS) $< -o $@
 
+$(SRC)/kernel/pp/shell/%.o: $(SRC)/kernel/pp/shell/%.pp
+	$(PPLANG) $(PPCFLAGS) $(PPIFLAGS) $< -o $@
+
 $(SRC)/plibc/pp/%.o: $(SRC)/plibc/pp/%.pp
 	$(PPLANG) $(PPCFLAGS) $(PPIFLAGS) $< -o $@
 
 clean:
-	$(RM) $(SRC)/kernel/*/*.o $(OUTPUT)/*
+	$(RM) $(SRC)/kernel/*/*.o $(SRC)/kernel/*/*/*.o $(OUTPUT)/*
 
 .PHONY: clean penux
