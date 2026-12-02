@@ -190,6 +190,20 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
         }
     }
 
+    // String/List can be used now, but scope-guard it.
+
+
+
+
+
+
+
+
+
+
+
+
+
     // Keyboard Press Ring Buffer Consumer
     while (true) {
         if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
@@ -209,15 +223,29 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
             }
 
             if (is_release) {
-                let text :: [uint8 : 5u] = @"Rls ";
-                terminal_write(@text[0uz] as ptr[const uint8], #text-1uz);
+                kprint_string("Rls ");
             }
             let ascii :: uint8 = scancode_to_ascii(scancode);
             if (ascii != 0uss) {
-                terminal_write(@ascii as ptr[const uint8], 1uz);
+                kprint_putchar(ascii);
             } else {
-                let text :: [uint8 : 14u] = @"<Unprintable>";
-                terminal_write_cstr(@text[0uz] as ptr[const uint8]);
+                kprint_string("<Unprintable>");
+            }
+
+            // If you press 'v', the screen turns into VGA video mode, and fills the screen in red for now
+            if (ascii == 'v' && !is_release) {
+                if (!vga_is_m13) {
+                    vga_setup_mode13();
+                }
+                let vga_string :: string = "Hello!\n";
+                vga_fill_screen(VGA_Color::YELLOW as uint8);
+                kprint_setcolor(VGA_Color::BLUE as uint8);
+                kprint_putchar('A');
+                kprint_putchar('B');
+                kprint_setcolor(VGA_Color::CYAN as uint8);
+                kprint_string(vga_string);
+                kprint_setcolor(VGA_Color::RED as uint8);
+                kprint_string(vga_string);
             }
         } else {
             halt_until_interrupt();

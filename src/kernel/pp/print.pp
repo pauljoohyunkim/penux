@@ -1,0 +1,34 @@
+func kprint_cstr :: (data :: ptr[const uint8]) -> void {
+    if (vga_is_m13) {
+        vga_terminal_write_cstr(data);
+        vga_update();
+    } else {
+        terminal_write_cstr(data);
+    }
+}
+
+func kprint_putchar :: (c :: uint8) -> void {
+    if (vga_is_m13) {
+        vga_terminal_putchar(c);
+        vga_update();
+    } else {
+        terminal_putchar(c);
+    }
+}
+
+func kprint_setcolor :: (color :: uint8) -> void {
+    if (vga_is_m13) {
+        vga_terminal_setcolor(color);
+    } else {
+        terminal_setcolor(color);
+    }
+}
+
+func kprint_string :: (data :: const string&) -> void {
+    if (vga_is_m13) {
+        vga_terminal_write_string(data);
+        vga_update();
+    } else {
+        terminal_write_string(data);
+    }
+}

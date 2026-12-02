@@ -1,22 +1,3 @@
-enum VGA_COLOR :: uint8 {
-    VGA_COLOR_BLACK = 0uss,
-	VGA_COLOR_BLUE = 1uss,
-	VGA_COLOR_GREEN = 2uss,
-	VGA_COLOR_CYAN = 3uss,
-	VGA_COLOR_RED = 4uss,
-	VGA_COLOR_MAGENTA = 5uss,
-	VGA_COLOR_BROWN = 6uss,
-	VGA_COLOR_LIGHT_GREY = 7uss,
-	VGA_COLOR_DARK_GREY = 8uss,
-	VGA_COLOR_LIGHT_BLUE = 9uss,
-	VGA_COLOR_LIGHT_GREEN = 10uss,
-	VGA_COLOR_LIGHT_CYAN = 11uss,
-	VGA_COLOR_LIGHT_RED = 12uss,
-	VGA_COLOR_LIGHT_MAGENTA = 13uss,
-	VGA_COLOR_LIGHT_BROWN = 14uss,
-	VGA_COLOR_WHITE = 15uss
-}
-
 lambda vga_entry_color :: (fg :: uint8, bg :: uint8) -> uint8 {
     return (fg as uint8) | (bg as uint8 << 4uss);
 }
@@ -41,7 +22,7 @@ let terminal_color :: uint8;
 func terminal_initialize :: () -> void {
     terminal_row = 0uz;
     terminal_column = 0uz;
-    terminal_color = vga_entry_color(VGA_COLOR::VGA_COLOR_LIGHT_GREY as uint8, VGA_COLOR::VGA_COLOR_BLACK as uint8);
+    terminal_color = vga_entry_color(VGA_Color::LIGHT_GRAY as uint8, VGA_Color::BLACK as uint8);
 
     for (let y :: usize = 0uz; y < VGA_HEIGHT; y += 1uz) {
         for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {
@@ -143,5 +124,12 @@ func terminal_write_uint32 :: (value :: uint32) -> void {
     while (count > 0u) {
         count -= 1u;
         terminal_putchar(digits[count as usize]);
+    }
+}
+
+func terminal_write_string :: (data :: const string&) -> void {
+    let len :: const usize = #data;
+    for (let i :: usize = 0uz; i < len; i += 1uz) {
+        terminal_putchar(data[i]);
     }
 }
