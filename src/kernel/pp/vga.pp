@@ -115,3 +115,20 @@ func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void {
     vga_frame_buffer[VGA_MODE13_WIDTH * pos_y + pos_x] = color;
 }
 
+func vga_put_char :: (pos_x :: usize, pos_y :: usize, color :: uint8, char :: uint8) -> void {
+    let char_font :: const [uint8 : 16u]& = vga_fonts[char as usize];
+
+    for (let row :: usize = 0uz; row < #char_font; row += 1uz) {
+        let bits :: uint8 = char_font[row];
+        for (let col :: usize = 0uz; col < 8uz; col += 1uz) {
+            let shift :: uint8 = (7uz - col) as uint8;
+            if ((bits & (1uss << shift)) != 0uss) {
+                let x :: usize = pos_x + col;
+                let y :: usize = pos_y + row;
+                if (x < VGA_MODE13_WIDTH && y < VGA_MODE13_HEIGHT) {
+                    vga_frame_buffer[VGA_MODE13_WIDTH * y + x] = color;
+                }
+            }
+        }
+    }
+}

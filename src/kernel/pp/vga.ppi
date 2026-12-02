@@ -1,3 +1,4 @@
 extern func vga_setup_mode13 :: () -> void;
 extern func vga_fill_screen :: (color :: uint8) -> void;
 extern func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void;
+extern func vga_put_char :: (pos_x :: usize, pos_y :: usize, color :: uint8, char :: uint8) -> void;
