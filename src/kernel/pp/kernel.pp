@@ -202,39 +202,5 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
         kprint_string("13h VGA mode activated\n");
     }
 
-    // Keyboard Press Ring Buffer Consumer
-    while (true) {
-        if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
-            // Read
-            let scancode :: uint8 = keyboard_ring_buffer[keyboard_ring_buffer_read_idx];
-            keyboard_ring_buffer_read_idx += 1uz;
-            keyboard_ring_buffer_read_idx %= #keyboard_ring_buffer;
-
-            let is_release :: bool = scancode_is_released(scancode);
-            // Shiftedness
-            {
-                let basecode :: uint8 = scancode & SCANCODE_BASECODE_FILTER;
-                if (basecode == KeyBaseCode::LSHIFT as uint8 || basecode == KeyBaseCode::RSHIFT as uint8) {
-                    shifted = !is_release;
-                    continue;
-                }
-                if (basecode == KeyBaseCode::BACKSPACE as uint8 && !is_release) {
-                    kprint_remove_last();
-                    continue;
-                }
-            }
-
-            if (is_release) {
-                continue;
-            }
-            let ascii :: uint8 = scancode_to_ascii(scancode);
-            if (ascii != 0uss) {
-                kprint_putchar(ascii);
-            } else {
-                kprint_string("<Unprintable>");
-            }
-        } else {
-            halt_until_interrupt();
-        }
-    }
+    penux_shell_start();
 }
