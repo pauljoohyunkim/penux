@@ -18,6 +18,7 @@ let terminal_buffer :: ptr[uint16] = VGA_MEMORY as ptr[uint16];
 let terminal_row :: usize;
 let terminal_column :: usize;
 let terminal_color :: uint8;
+let terminal_cursor_enabled :: bool = false;
 
 func terminal_initialize :: () -> void {
     terminal_row = 0uz;
@@ -39,6 +40,59 @@ func terminal_getcolor :: () -> uint8 {
     return terminal_color;
 }
 
+// Draws / erases a static underscore cursor at the current cursor cell. The
+// cursor always sits on a blank cell (the next write position), so erasing with
+// a space is safe and does not clobber any printed glyph.
+func terminal_erase_cursor :: () -> void {
+    if (terminal_cursor_enabled) {
+        terminal_putentryat(' ', terminal_color, terminal_column, terminal_row);
+    }
+}
+
+func terminal_draw_cursor :: () -> void {
+    if (terminal_cursor_enabled) {
+        terminal_putentryat('_', terminal_color, terminal_column, terminal_row);
+    }
+}
+
+// Enables or disables the static underscore cursor, redrawing immediately.
+func terminal_setcursor :: (enabled :: bool) -> void {
+    if (enabled == terminal_cursor_enabled) {
+        return;
+    }
+    terminal_cursor_enabled = enabled;
+    if (enabled) {
+        terminal_draw_cursor();
+    } else {
+        terminal_erase_cursor();
+    }
+}
+
+// Places the underscore cursor at an absolute (row, col), clamped to the screen.
+// Lets the shell own cursor placement (e.g. mid-line editing across wrapped
+// lines) independently of where putchar last advanced.
+func terminal_setcursorpos :: (row :: usize, col :: usize) -> void {
+    terminal_erase_cursor();
+    terminal_row = row;
+    terminal_column = col;
+    if (terminal_row >= VGA_HEIGHT) {
+        terminal_row = VGA_HEIGHT - 1uz;
+    }
+    if (terminal_column >= VGA_WIDTH) {
+        terminal_column = VGA_WIDTH - 1uz;
+    }
+    terminal_draw_cursor();
+}
+
+// Screen geometry / current cursor row, so the shell can compute wrap layout.
+func terminal_getwidth :: () -> usize {
+    return VGA_WIDTH;
+}
+
+func terminal_getrow :: () -> usize {
+    return terminal_row;
+}
+
 func terminal_push_line :: () -> void {
     for (let y :: usize = 1uz; y < VGA_HEIGHT; y += 1uz) {
         for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {
@@ -56,6 +110,8 @@ func terminal_putentryat :: (c :: uint8, color :: uint8, x :: usize, y :: usize)
 }
 
 func terminal_putchar :: (c :: uint8) -> void {
+    terminal_erase_cursor();
+
     if (c == '\n') {
         terminal_column = 0uz;
         terminal_row += 1uz;
@@ -76,16 +132,21 @@ func terminal_putchar :: (c :: uint8) -> void {
         terminal_push_line();
         terminal_row = VGA_HEIGHT - 1uz;
     }
+
+    terminal_draw_cursor();
 }
 
 // Removes the last written character: moves the cursor back one cell and clears
 // it. No-op when the cursor is at the very start of the screen. Scrolled-off
 // lines are not restored.
 func terminal_remove_last :: () -> void {
+    if (terminal_column == 0uz && terminal_row == 0uz) {
+        return;
+    }
+
+    terminal_erase_cursor();
+
     if (terminal_column == 0uz) {
-        if (terminal_row == 0uz) {
-            return;
-        }
         terminal_row -= 1uz;
         terminal_column = VGA_WIDTH - 1uz;
     } else {
@@ -93,6 +154,7 @@ func terminal_remove_last :: () -> void {
     }
 
     terminal_putentryat(' ', terminal_color, terminal_column, terminal_row);
+    terminal_draw_cursor();
 }
 
 func terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {

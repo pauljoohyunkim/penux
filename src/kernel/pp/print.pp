@@ -41,6 +41,39 @@ func kprint_getcolor :: () -> uint8 {
     }
 }
 
+func kprint_setcursor :: (enabled :: bool) -> void {
+    if (vga_is_m13) {
+        vga_terminal_setcursor(enabled);
+    } else {
+        terminal_setcursor(enabled);
+    }
+}
+
+func kprint_setcursorpos :: (row :: usize, col :: usize) -> void {
+    if (vga_is_m13) {
+        vga_terminal_setcursorpos(row, col);
+        vga_update();
+    } else {
+        terminal_setcursorpos(row, col);
+    }
+}
+
+func kprint_getwidth :: () -> usize {
+    if (vga_is_m13) {
+        return vga_terminal_getwidth();
+    } else {
+        return terminal_getwidth();
+    }
+}
+
+func kprint_getrow :: () -> usize {
+    if (vga_is_m13) {
+        return vga_terminal_getrow();
+    } else {
+        return terminal_getrow();
+    }
+}
+
 func kprint_string :: (data :: const string&) -> void {
     if (vga_is_m13) {
         vga_terminal_write_string(data);

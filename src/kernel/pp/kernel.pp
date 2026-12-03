@@ -199,7 +199,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
     vga_fill_screen(VGA_Color::WHITE as uint8);
     {
         kprint_setcolor(VGA_Color::BLACK as uint8);
-        kprint_string("13h VGA mode activated\n");
+        kprint_string("Welcome to Penux!\n");
     }
 
     penux_shell_start();

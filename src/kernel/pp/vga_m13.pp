@@ -25,6 +25,7 @@ let vga_terminal_row :: usize;
 let vga_terminal_column :: usize;
 let vga_terminal_color :: uint8;
 let vga_background_color :: uint8;
+let vga_terminal_cursor_enabled :: bool = false;
 
 // Mode 0x13 register value sets
 constant VGA_M13_MISC_VAL :: uint8 = 0x63uss;
@@ -211,7 +212,67 @@ func vga_terminal_push_line :: () -> void {
 // `vga_putentryat`. The cell is first cleared to the background color, then the
 // glyph is drawn and the frame is pushed to the VGA framebuffer. This is a
 // convenience path, not a speed-optimized one (it updates on every character).
+// Draws / erases a static underscore cursor at the current cursor cell. The
+// cursor always sits on a blank cell (the next write position), so erasing by
+// refilling the cell with the background color is safe.
+func vga_terminal_erase_cursor :: () -> void {
+    if (vga_terminal_cursor_enabled) {
+        let cell_x :: usize = vga_terminal_column * CHAR_WIDTH;
+        let cell_y :: usize = vga_terminal_row * CHAR_HEIGHT;
+        vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
+    }
+}
+
+func vga_terminal_draw_cursor :: () -> void {
+    if (vga_terminal_cursor_enabled) {
+        let cell_x :: usize = vga_terminal_column * CHAR_WIDTH;
+        let cell_y :: usize = vga_terminal_row * CHAR_HEIGHT;
+        vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
+        vga_putentryat('_', vga_terminal_color, cell_x, cell_y);
+    }
+}
+
+// Enables or disables the static underscore cursor, redrawing immediately.
+func vga_terminal_setcursor :: (enabled :: bool) -> void {
+    if (enabled == vga_terminal_cursor_enabled) {
+        return;
+    }
+    vga_terminal_cursor_enabled = enabled;
+    if (enabled) {
+        vga_terminal_draw_cursor();
+    } else {
+        vga_terminal_erase_cursor();
+    }
+}
+
+// Places the underscore cursor at an absolute (row, col), clamped to the screen.
+// Lets the shell own cursor placement independently of where putchar last
+// advanced (needed for wrapped, multi-row input lines).
+func vga_terminal_setcursorpos :: (row :: usize, col :: usize) -> void {
+    vga_terminal_erase_cursor();
+    vga_terminal_row = row;
+    vga_terminal_column = col;
+    if (vga_terminal_row >= VGA_TERMINAL_ROWS) {
+        vga_terminal_row = VGA_TERMINAL_ROWS - 1uz;
+    }
+    if (vga_terminal_column >= VGA_TERMINAL_COLS) {
+        vga_terminal_column = VGA_TERMINAL_COLS - 1uz;
+    }
+    vga_terminal_draw_cursor();
+}
+
+// Screen geometry / current cursor row, so the shell can compute wrap layout.
+func vga_terminal_getwidth :: () -> usize {
+    return VGA_TERMINAL_COLS;
+}
+
+func vga_terminal_getrow :: () -> usize {
+    return vga_terminal_row;
+}
+
 func vga_terminal_putchar :: (c :: uint8) -> void {
+    vga_terminal_erase_cursor();
+
     if (c == '\n') {
         vga_terminal_column = 0uz;
         vga_terminal_row += 1uz;
@@ -235,16 +296,21 @@ func vga_terminal_putchar :: (c :: uint8) -> void {
         vga_terminal_push_line();
         vga_terminal_row = VGA_TERMINAL_ROWS - 1uz;
     }
+
+    vga_terminal_draw_cursor();
 }
 
 // Removes the last written character: moves the cursor back one cell and clears
 // it to the background color. No-op when the cursor is at the very start of the
 // screen. Scrolled-off lines are not restored.
 func vga_terminal_remove_last :: () -> void {
+    if (vga_terminal_column == 0uz && vga_terminal_row == 0uz) {
+        return;
+    }
+
+    vga_terminal_erase_cursor();
+
     if (vga_terminal_column == 0uz) {
-        if (vga_terminal_row == 0uz) {
-            return;
-        }
         vga_terminal_row -= 1uz;
         vga_terminal_column = VGA_TERMINAL_COLS - 1uz;
     } else {
@@ -254,6 +320,7 @@ func vga_terminal_remove_last :: () -> void {
     let cell_x :: usize = vga_terminal_column * CHAR_WIDTH;
     let cell_y :: usize = vga_terminal_row * CHAR_HEIGHT;
     vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
+    vga_terminal_draw_cursor();
 }
 
 // Draws a null-terminated string starting at the current terminal cursor.
