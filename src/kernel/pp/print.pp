@@ -16,11 +16,70 @@ func kprint_putchar :: (c :: uint8) -> void {
     }
 }
 
+func kprint_remove_last :: () -> void {
+    if (vga_is_m13) {
+        vga_terminal_remove_last();
+        vga_update();
+    } else {
+        terminal_remove_last();
+    }
+}
+
 func kprint_setcolor :: (color :: uint8) -> void {
     if (vga_is_m13) {
         vga_terminal_setcolor(color);
     } else {
         terminal_setcolor(color);
+    }
+}
+
+func kprint_getcolor :: () -> uint8 {
+    if (vga_is_m13) {
+        return vga_terminal_getcolor();
+    } else {
+        return terminal_getcolor();
+    }
+}
+
+func kprint_setcursor :: (enabled :: bool) -> void {
+    if (vga_is_m13) {
+        vga_terminal_setcursor(enabled);
+    } else {
+        terminal_setcursor(enabled);
+    }
+}
+
+func kprint_setcursorpos :: (row :: usize, col :: usize) -> void {
+    if (vga_is_m13) {
+        vga_terminal_setcursorpos(row, col);
+        vga_update();
+    } else {
+        terminal_setcursorpos(row, col);
+    }
+}
+
+func kprint_getwidth :: () -> usize {
+    if (vga_is_m13) {
+        return vga_terminal_getwidth();
+    } else {
+        return terminal_getwidth();
+    }
+}
+
+func kprint_getrow :: () -> usize {
+    if (vga_is_m13) {
+        return vga_terminal_getrow();
+    } else {
+        return terminal_getrow();
+    }
+}
+
+func kprint_clear :: () -> void {
+    if (vga_is_m13) {
+        vga_terminal_clear();
+        vga_update();
+    } else {
+        terminal_clear();
     }
 }
 
@@ -30,5 +89,14 @@ func kprint_string :: (data :: const string&) -> void {
         vga_update();
     } else {
         terminal_write_string(data);
+    }
+}
+
+func kprint_write :: (data :: ptr[const uint8], size :: usize) -> void {
+    if (vga_is_m13) {
+        vga_terminal_write(data, size);
+        vga_update();
+    } else {
+        terminal_write(data, size);
     }
 }

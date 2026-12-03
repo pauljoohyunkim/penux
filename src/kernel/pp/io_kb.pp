@@ -65,6 +65,7 @@ lambda scancode_is_released :: (scancode :: uint8) -> bool {
 }
 
 let shifted :: bool = false;
+let lctrled :: bool = false;
 // For keys that have ascii value (otherwise zero is returned)
 func scancode_to_ascii :: (scancode :: uint8) -> uint8 {
     let base_code :: uint8 = scancode & SCANCODE_BASECODE_FILTER;

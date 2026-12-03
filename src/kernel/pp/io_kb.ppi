@@ -93,8 +93,15 @@ enum KeyBaseCode :: uint8 {
     F12
 }
 
+// Extended (0xE0-prefixed) scan codes: the byte following the 0xE0 prefix.
+enum ExtendedKeyBaseCode :: uint8 {
+    LEFT = 0x4Buss,
+    RIGHT = 0x4Duss
+}
+
 constant SCANCODE_BASECODE_FILTER :: uint8 = 0x7Fuss;
 extern let shifted :: bool;
+extern let lctrled :: bool;
 
 extern lambda scancode_is_released :: (scancode :: uint8) -> bool;
 extern func scancode_to_ascii :: (scancode :: uint8) -> uint8;

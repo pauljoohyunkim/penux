@@ -1,3 +1,4 @@
 extern func strlen :: (data :: ptr[const uint8]) -> usize;
 extern func memcpy :: (dest :: ptr[void], src :: ptr[const void], n :: usize) -> ptr[void];
 extern func memcmp :: (s1 :: ptr[const void], s2 :: ptr[const void], n :: usize) -> int32;
+extern func memset :: (a :: ptr[void], c :: int32, n :: usize) -> ptr[void];
