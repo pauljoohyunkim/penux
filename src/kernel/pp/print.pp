@@ -100,3 +100,15 @@ func kprint_write :: (data :: ptr[const uint8], size :: usize) -> void {
         terminal_write(data, size);
     }
 }
+
+func kprint_write_int :: (value :: int32, radix :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    itoa(value, @buffer[0uz] as ptr[uint8], radix);
+    kprint_write(@buffer[0uz] as ptr[const uint8], strlen(@buffer[0uz] as ptr[const uint8]));
+}
+
+func kprint_write_uint :: (value :: uint32, radix :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    utoa(value, @buffer[0uz] as ptr[uint8], radix);
+    kprint_write(@buffer[0uz] as ptr[const uint8], strlen(@buffer[0uz] as ptr[const uint8]));
+}

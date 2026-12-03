@@ -66,6 +66,8 @@ func shell_dispatch :: () -> void {
             penux_shell_echo(argv);
         } else if (shell_match_command(command, "clear")) {
             penux_shell_clear();
+        } else if (shell_match_command(command, "heap")) {
+            penux_shell_heap();
         } else {
             // Print in red for errors.
             let prev_color :: uint8 = kprint_getcolor();

@@ -1,3 +1,5 @@
 extern func malloc :: (size :: usize) -> ptr[void];
 extern func free :: (p :: ptr[void]) -> void;
 extern func realloc :: (p :: ptr[void], size :: usize) -> ptr[void];
+extern func itoa :: (value :: int32, buffer :: ptr[uint8], radix :: int32) -> ptr[uint8];
+extern func utoa :: (value :: uint32, buffer :: ptr[uint8], radix :: int32) -> ptr[uint8];

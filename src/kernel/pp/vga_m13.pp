@@ -354,3 +354,17 @@ func vga_terminal_write_string :: (data :: const string&) -> void {
         vga_terminal_putchar(data[i]);
     }
 }
+
+// Draws a signed 32-bit value in base 10 at the current terminal cursor.
+func vga_terminal_write_int :: (value :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    itoa(value, @buffer[0uz] as ptr[uint8], 10);
+    vga_terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
+}
+
+// Draws an unsigned 32-bit value in the given base (2..16) at the cursor.
+func vga_terminal_write_uint :: (value :: uint32, radix :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    utoa(value, @buffer[0uz] as ptr[uint8], radix);
+    vga_terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
+}
