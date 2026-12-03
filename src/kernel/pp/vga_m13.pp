@@ -270,6 +270,15 @@ func vga_terminal_getrow :: () -> usize {
     return vga_terminal_row;
 }
 
+// Clears the whole screen to the background color and homes the cursor to the
+// top-left, redrawing the underscore if enabled.
+func vga_terminal_clear :: () -> void {
+    vga_fill_screen(vga_background_color);
+    vga_terminal_row = 0uz;
+    vga_terminal_column = 0uz;
+    vga_terminal_draw_cursor();
+}
+
 func vga_terminal_putchar :: (c :: uint8) -> void {
     vga_terminal_erase_cursor();
 

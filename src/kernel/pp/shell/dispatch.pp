@@ -64,6 +64,8 @@ func shell_dispatch :: () -> void {
         // Check if available command
         if (shell_match_command(command, "echo")) {
             penux_shell_echo(argv);
+        } else if (shell_match_command(command, "clear")) {
+            penux_shell_clear();
         } else {
             // Print in red for errors.
             let prev_color :: uint8 = kprint_getcolor();

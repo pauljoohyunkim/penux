@@ -10,6 +10,7 @@ extern func vga_terminal_setcursor :: (enabled :: bool) -> void;
 extern func vga_terminal_setcursorpos :: (row :: usize, col :: usize) -> void;
 extern func vga_terminal_getwidth :: () -> usize;
 extern func vga_terminal_getrow :: () -> usize;
+extern func vga_terminal_clear :: () -> void;
 extern func vga_terminal_putchar :: (c :: uint8) -> void;
 extern func vga_terminal_remove_last :: () -> void;
 extern func vga_terminal_write_cstr :: (data :: ptr[const uint8]) -> void;

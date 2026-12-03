@@ -74,6 +74,15 @@ func kprint_getrow :: () -> usize {
     }
 }
 
+func kprint_clear :: () -> void {
+    if (vga_is_m13) {
+        vga_terminal_clear();
+        vga_update();
+    } else {
+        terminal_clear();
+    }
+}
+
 func kprint_string :: (data :: const string&) -> void {
     if (vga_is_m13) {
         vga_terminal_write_string(data);

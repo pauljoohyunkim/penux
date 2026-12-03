@@ -93,6 +93,19 @@ func terminal_getrow :: () -> usize {
     return terminal_row;
 }
 
+// Clears the whole screen to blank cells with the current color and homes the
+// cursor to the top-left, redrawing the underscore if enabled.
+func terminal_clear :: () -> void {
+    for (let y :: usize = 0uz; y < VGA_HEIGHT; y += 1uz) {
+        for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {
+            terminal_buffer[y * VGA_WIDTH + x] = vga_entry(' ', terminal_color);
+        }
+    }
+    terminal_row = 0uz;
+    terminal_column = 0uz;
+    terminal_draw_cursor();
+}
+
 func terminal_push_line :: () -> void {
     for (let y :: usize = 1uz; y < VGA_HEIGHT; y += 1uz) {
         for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {

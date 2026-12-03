@@ -7,5 +7,6 @@ extern func kprint_setcursor :: (enabled :: bool) -> void;
 extern func kprint_setcursorpos :: (row :: usize, col :: usize) -> void;
 extern func kprint_getwidth :: () -> usize;
 extern func kprint_getrow :: () -> usize;
+extern func kprint_clear :: () -> void;
 extern func kprint_string :: (data :: const string&) -> void;
 extern func kprint_write :: (data :: ptr[const uint8], size :: usize) -> void;

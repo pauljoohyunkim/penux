@@ -1,0 +1,1 @@
+extern func penux_shell_clear :: () -> void;
