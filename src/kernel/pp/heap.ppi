@@ -30,8 +30,8 @@ constant MULTIBOOT_MEMORY_AVAILABLE :: uint32 = 1u;
 // Alignment (in bytes) used by the heap allocator for every allocation.
 constant HEAP_ALIGN :: usize = 16uz;
 
-extern func get_heap_start_addr :: () -> ptr[void];
-extern func get_heap_end_addr :: () -> ptr[void];
+extern func get_heap_start_addr :: () -> ptr[const void];
+extern func get_heap_end_addr :: () -> ptr[const void];
 extern func set_heap_start_end :: (start_addr :: ptr[void], end_addr :: ptr[void]) -> void;
 
 extern func kmalloc :: (size :: usize) -> ptr[void];

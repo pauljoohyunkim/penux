@@ -19,12 +19,12 @@ func set_heap_header :: (header_addr :: ptr[void], header_info :: const HeapBloc
     }
 }
 
-func get_heap_start_addr :: () -> ptr[void] {
-    return heap_start;
+func get_heap_start_addr :: () -> ptr[const void] {
+    return heap_start as ptr[const void];
 }
 
-func get_heap_end_addr :: () -> ptr[void] {
-    return heap_end;
+func get_heap_end_addr :: () -> ptr[const void] {
+    return heap_end as ptr[const void];
 }
 
 func get_heap_header :: (header_addr :: ptr[void]) -> HeapBlockHeader {

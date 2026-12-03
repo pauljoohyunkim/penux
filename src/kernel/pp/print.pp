@@ -115,7 +115,7 @@ func kprint_write_uint :: (value :: uint32, radix :: int32) -> void {
 
 // Prints a pointer as 0x-prefixed, full-width (8 hex digits) uppercase, e.g.
 // "0x00B8000". Pointer width is 32-bit on this target.
-func kprint_pointer :: (p :: ptr[void]) -> void {
+func kprint_pointer :: (p :: ptr[const void]) -> void {
     let buffer :: [uint8 : 11u];
     buffer[0uz] = '0';
     buffer[1uz] = 'x';

@@ -12,4 +12,4 @@ extern func kprint_string :: (data :: const string&) -> void;
 extern func kprint_write :: (data :: ptr[const uint8], size :: usize) -> void;
 extern func kprint_write_int :: (value :: int32, radix :: int32) -> void;
 extern func kprint_write_uint :: (value :: uint32, radix :: int32) -> void;
-extern func kprint_pointer :: (p :: ptr[void]) -> void;
+extern func kprint_pointer :: (p :: ptr[const void]) -> void;
