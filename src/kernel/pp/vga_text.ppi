@@ -3,6 +3,7 @@ extern func terminal_setcolor :: (color :: uint8) -> void;
 extern func terminal_getcolor :: () -> uint8;
 extern func terminal_setcursor :: (enabled :: bool) -> void;
 extern func terminal_setcursorpos :: (row :: usize, col :: usize) -> void;
+extern func terminal_putcell :: (row :: usize, col :: usize, ch :: uint8) -> void;
 extern func terminal_getwidth :: () -> usize;
 extern func terminal_getrow :: () -> usize;
 extern func terminal_clear :: () -> void;

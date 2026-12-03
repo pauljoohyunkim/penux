@@ -22,6 +22,10 @@ let shell_PS1 :: [uint8 : 16u] = [uint8 : 16u; 's', 'h', 'e', 'l', 'l', '>', ' '
 func shell_redraw :: () -> void {
     let width :: usize = kprint_getwidth();
 
+    // Disable the cursor so the bulk blank/write below does not scatter extra
+    // underscores at each advancing head; it is re-enabled once positioned.
+    kprint_setcursor(false);
+
     // Blank the previously drawn cells (prompt + old contents).
     kprint_setcursorpos(shell_base_row, 0uz);
     for (let i :: usize = 0uz; i < SHELL_PROMPT_LEN + shell_drawn_len; i += 1uz) {
@@ -34,9 +38,34 @@ func shell_redraw :: () -> void {
     kprint_write(@shell_line_buffer[0uz] as ptr[const uint8], shell_line_buffer_len);
     shell_drawn_len = shell_line_buffer_len;
 
-    // Place the cursor at the wrapped logical position.
+    // Place the cursor at the wrapped logical position, then show it.
     let cell :: usize = SHELL_PROMPT_LEN + shell_line_buffer_pos;
     kprint_setcursorpos(shell_base_row + cell / width, cell % width);
+    kprint_setcursor(true);
+}
+
+// Repositions the underscore to the logical cursor cell without touching the
+// rest of the line (no blanking, no redraw) — used by the arrow keys.
+func shell_move_cursor :: () -> void {
+    let width :: usize = kprint_getwidth();
+    let cell :: usize = SHELL_PROMPT_LEN + shell_line_buffer_pos;
+    kprint_setcursorpos(shell_base_row + cell / width, cell % width);
+}
+
+// Restores the real glyph on the cell the cursor currently covers (the cell that
+// shows '_'), so it reappears once the cursor moves away.
+func shell_restore_cursor_cell :: () -> void {
+    let width :: usize = kprint_getwidth();
+    let cell :: usize = SHELL_PROMPT_LEN + shell_line_buffer_pos;
+    let row :: usize = shell_base_row + cell / width;
+    let col :: usize = cell % width;
+    // At end-of-line the cursor sits on a blank cell (buffer holds NUL there).
+    let ch :: uint8 = shell_line_buffer[shell_line_buffer_pos];
+    if (shell_line_buffer_pos >= shell_line_buffer_len) {
+        kprint_putcell(row, col, ' ');
+    } else {
+        kprint_putcell(row, col, ch);
+    }
 }
 
 func penux_shell_start :: () -> void {
@@ -72,13 +101,15 @@ func penux_shell_start :: () -> void {
                     if (!is_release) {
                         if (basecode == ExtendedKeyBaseCode::LEFT as uint8) {
                             if (shell_line_buffer_pos > 0uz) {
+                                shell_restore_cursor_cell();
                                 shell_line_buffer_pos -= 1uz;
-                                shell_redraw();
+                                shell_move_cursor();
                             }
                         } else if (basecode == ExtendedKeyBaseCode::RIGHT as uint8) {
                             if (shell_line_buffer_pos < shell_line_buffer_len) {
+                                shell_restore_cursor_cell();
                                 shell_line_buffer_pos += 1uz;
-                                shell_redraw();
+                                shell_move_cursor();
                             }
                         }
                     }
@@ -97,14 +128,23 @@ func penux_shell_start :: () -> void {
                 // Backspace
                 if (basecode == KeyBaseCode::BACKSPACE as uint8 && !is_release) {
                     if (shell_line_buffer_pos > 0uz) {
-                        // Drop the char just before the cursor and shift the tail left.
-                        for (let i :: usize = shell_line_buffer_pos - 1uz; i < shell_line_buffer_len; i += 1uz) {
-                            shell_line_buffer[i] = shell_line_buffer[i + 1uz];
+                        if (shell_line_buffer_pos == shell_line_buffer_len) {
+                            // Deleting at the end: just erase the last cell on screen.
+                            shell_line_buffer_len -= 1uz;
+                            shell_line_buffer_pos -= 1uz;
+                            shell_line_buffer[shell_line_buffer_len] = 0uss;
+                            shell_drawn_len = shell_line_buffer_len;
+                            kprint_remove_last();
+                        } else {
+                            // Mid-line delete: shift the tail left and redraw.
+                            for (let i :: usize = shell_line_buffer_pos - 1uz; i < shell_line_buffer_len; i += 1uz) {
+                                shell_line_buffer[i] = shell_line_buffer[i + 1uz];
+                            }
+                            shell_line_buffer_len -= 1uz;
+                            shell_line_buffer_pos -= 1uz;
+                            shell_line_buffer[shell_line_buffer_len] = 0uss;
+                            shell_redraw();
                         }
-                        shell_line_buffer_len -= 1uz;
-                        shell_line_buffer_pos -= 1uz;
-                        shell_line_buffer[shell_line_buffer_len] = 0uss;
-                        shell_redraw();
                     }
                     continue;
                 }
@@ -139,14 +179,24 @@ func penux_shell_start :: () -> void {
             } else if (ascii != 0uss) {
                 // Buffer guard
                 if (shell_line_buffer_len < SHELL_LINE_MAX_CHAR) {
-                    // Insert at the cursor, shifting the tail right to make room.
-                    for (let i :: usize = shell_line_buffer_len; i > shell_line_buffer_pos; i -= 1uz) {
-                        shell_line_buffer[i] = shell_line_buffer[i - 1uz];
+                    if (shell_line_buffer_pos == shell_line_buffer_len) {
+                        // Appending at the end: the cursor is already there, so just
+                        // emit the glyph (single update) — no blank-and-redraw flicker.
+                        shell_line_buffer[shell_line_buffer_len] = ascii;
+                        shell_line_buffer_len += 1uz;
+                        shell_line_buffer_pos += 1uz;
+                        shell_drawn_len = shell_line_buffer_len;
+                        kprint_putchar(ascii);
+                    } else {
+                        // Mid-line insert: shift the tail right and redraw.
+                        for (let i :: usize = shell_line_buffer_len; i > shell_line_buffer_pos; i -= 1uz) {
+                            shell_line_buffer[i] = shell_line_buffer[i - 1uz];
+                        }
+                        shell_line_buffer[shell_line_buffer_pos] = ascii;
+                        shell_line_buffer_len += 1uz;
+                        shell_line_buffer_pos += 1uz;
+                        shell_redraw();
                     }
-                    shell_line_buffer[shell_line_buffer_pos] = ascii;
-                    shell_line_buffer_len += 1uz;
-                    shell_line_buffer_pos += 1uz;
-                    shell_redraw();
                 }
             }
         } else {

@@ -8,6 +8,7 @@ extern func vga_terminal_setcolor :: (color :: uint8) -> void;
 extern func vga_terminal_getcolor :: () -> uint8;
 extern func vga_terminal_setcursor :: (enabled :: bool) -> void;
 extern func vga_terminal_setcursorpos :: (row :: usize, col :: usize) -> void;
+extern func vga_terminal_putcell :: (row :: usize, col :: usize, ch :: uint8) -> void;
 extern func vga_terminal_getwidth :: () -> usize;
 extern func vga_terminal_getrow :: () -> usize;
 extern func vga_terminal_clear :: () -> void;

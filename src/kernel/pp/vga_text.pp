@@ -55,6 +55,14 @@ func terminal_draw_cursor :: () -> void {
     }
 }
 
+// Writes a real character into a specific cell (no cursor movement). Lets the
+// shell restore the glyph a cursor was covering when it moves away.
+func terminal_putcell :: (row :: usize, col :: usize, ch :: uint8) -> void {
+    if (row < VGA_HEIGHT && col < VGA_WIDTH) {
+        terminal_buffer[row * VGA_WIDTH + col] = vga_entry(ch, terminal_color);
+    }
+}
+
 // Enables or disables the static underscore cursor, redrawing immediately.
 func terminal_setcursor :: (enabled :: bool) -> void {
     if (enabled == terminal_cursor_enabled) {
@@ -69,10 +77,10 @@ func terminal_setcursor :: (enabled :: bool) -> void {
 }
 
 // Places the underscore cursor at an absolute (row, col), clamped to the screen.
-// Lets the shell own cursor placement (e.g. mid-line editing across wrapped
-// lines) independently of where putchar last advanced.
+// Does not erase the previous cell: the shell restores that cell's real glyph
+// via `terminal_putcell` before moving, so the character under the cursor shows
+// through in graphics mode and is recovered in text mode.
 func terminal_setcursorpos :: (row :: usize, col :: usize) -> void {
-    terminal_erase_cursor();
     terminal_row = row;
     terminal_column = col;
     if (terminal_row >= VGA_HEIGHT) {

@@ -58,6 +58,15 @@ func kprint_setcursorpos :: (row :: usize, col :: usize) -> void {
     }
 }
 
+func kprint_putcell :: (row :: usize, col :: usize, ch :: uint8) -> void {
+    if (vga_is_m13) {
+        vga_terminal_putcell(row, col, ch);
+        vga_update();
+    } else {
+        terminal_putcell(row, col, ch);
+    }
+}
+
 func kprint_getwidth :: () -> usize {
     if (vga_is_m13) {
         return vga_terminal_getwidth();
