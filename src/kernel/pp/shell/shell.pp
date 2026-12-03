@@ -43,10 +43,10 @@ func penux_shell_start :: () -> void {
             let ascii :: uint8 = scancode_to_ascii(scancode);
             if (ascii == '\n') {
                 kprint_putchar('\n');
-                kprint_cstr(@shell_PS1[0uz] as ptr[const uint8]);
 
                 // Dispatch: Reads shell_line_buffer and acts on it.
                 shell_dispatch();
+                kprint_cstr(@shell_PS1[0uz] as ptr[const uint8]);
 
                 // Empty the line buffer
                 shell_line_buffer_len = 0uz;

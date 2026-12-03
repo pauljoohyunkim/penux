@@ -4,13 +4,13 @@ func shell_dispatch :: () -> void {
 
     // Skip white spaces
     while (idx < shell_line_buffer_len) {
-        if (isspace(shell_line_buffer[idx] as int32) > 0) {
+        if (isspace(shell_line_buffer[idx] as int32) == 0) {
             break;
         }
         idx += 1uz;
     }
 
-    // Now idx is at non-whitespace
+    // Now idx is at first non-whitespace (or end)
     let command_start_idx :: const usize = idx;
     while (idx < shell_line_buffer_len) {
         if (isspace(shell_line_buffer[idx] as int32) > 0) {
@@ -20,5 +20,10 @@ func shell_dispatch :: () -> void {
     }
     let command_length :: const usize = idx - command_start_idx;
 
-    kprint_cstr(@shell_line_buffer[command_start_idx] as ptr[const uint8]);
+    if (command_length > 0uz) {
+        for (let i :: usize = 0uz; i < command_length; i += 1uz) {
+            kprint_putchar(shell_line_buffer[command_start_idx + i]);
+        }
+        kprint_putchar('\n');
+    }
 }
