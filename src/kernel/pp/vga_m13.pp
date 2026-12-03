@@ -128,6 +128,10 @@ func vga_terminal_setcolor :: (color :: uint8) -> void {
     vga_terminal_color = color;
 }
 
+func vga_terminal_getcolor :: () -> uint8 {
+    return vga_terminal_color;
+}
+
 func vga_update :: () -> void {
     // Optimization by copying 32bit at a time
     let vga_frame_buffer_puint32 :: ptr[uint32] = vga_frame_buffer as ptr[uint32];

@@ -5,6 +5,7 @@ extern func vga_update :: () -> void;
 extern func vga_fill_screen :: (color :: uint8) -> void;
 extern func vga_put_pixel :: (pos_x :: usize, pos_y :: usize, color :: uint8) -> void;
 extern func vga_terminal_setcolor :: (color :: uint8) -> void;
+extern func vga_terminal_getcolor :: () -> uint8;
 extern func vga_terminal_putchar :: (c :: uint8) -> void;
 extern func vga_terminal_remove_last :: () -> void;
 extern func vga_terminal_write_cstr :: (data :: ptr[const uint8]) -> void;

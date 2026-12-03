@@ -1,0 +1,1 @@
+extern func penux_shell_echo :: (argv :: [ptr[uint8]]) -> void;

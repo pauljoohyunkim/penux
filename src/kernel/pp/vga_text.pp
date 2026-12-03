@@ -35,6 +35,10 @@ func terminal_setcolor :: (color :: uint8) -> void {
     terminal_color = color;
 }
 
+func terminal_getcolor :: () -> uint8 {
+    return terminal_color;
+}
+
 func terminal_push_line :: () -> void {
     for (let y :: usize = 1uz; y < VGA_HEIGHT; y += 1uz) {
         for (let x :: usize = 0uz; x < VGA_WIDTH; x += 1uz) {

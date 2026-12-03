@@ -33,6 +33,14 @@ func kprint_setcolor :: (color :: uint8) -> void {
     }
 }
 
+func kprint_getcolor :: () -> uint8 {
+    if (vga_is_m13) {
+        return vga_terminal_getcolor();
+    } else {
+        return terminal_getcolor();
+    }
+}
+
 func kprint_string :: (data :: const string&) -> void {
     if (vga_is_m13) {
         vga_terminal_write_string(data);
