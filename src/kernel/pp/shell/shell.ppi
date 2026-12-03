@@ -1,4 +1,5 @@
 constant SHELL_LINE_BUFFER_SIZE :: usize = 256uz;
+constant SHELL_LINE_MAX_CHAR :: usize = SHELL_LINE_BUFFER_SIZE - 1uz;
 
 extern let shell_line_buffer :: [uint8 : SHELL_LINE_BUFFER_SIZE];
 extern let shell_line_buffer_len :: usize;

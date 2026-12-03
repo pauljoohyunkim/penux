@@ -60,7 +60,7 @@ func penux_shell_start :: () -> void {
                 }
             } else if (ascii != 0uss) {
                 // Buffer guard
-                if (shell_line_buffer_len < #shell_line_buffer) {
+                if (shell_line_buffer_len < SHELL_LINE_MAX_CHAR) {
                     kprint_putchar(ascii);
                     shell_line_buffer[shell_line_buffer_len] = ascii;
                     shell_line_buffer_len += 1uz;
