@@ -1,0 +1,5 @@
+extern lambda isalnum :: (c :: int32) -> int32;
+extern lambda isalpha :: (c :: int32) -> int32;
+extern lambda isdigit :: (c :: int32) -> int32;
+extern lambda ispunct :: (c :: int32) -> int32;
+extern lambda isspace :: (c :: int32) -> int32;

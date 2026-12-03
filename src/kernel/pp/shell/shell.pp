@@ -1,5 +1,3 @@
-constant SHELL_LINE_BUFFER_SIZE :: usize = 256uz;
-
 let shell_line_buffer :: [uint8 : SHELL_LINE_BUFFER_SIZE];
 let shell_line_buffer_len :: usize;
 
@@ -46,6 +44,11 @@ func penux_shell_start :: () -> void {
             if (ascii == '\n') {
                 kprint_putchar('\n');
                 kprint_cstr(@shell_PS1[0uz] as ptr[const uint8]);
+
+                // Dispatch: Reads shell_line_buffer and acts on it.
+                shell_dispatch();
+
+                // Empty the line buffer
                 shell_line_buffer_len = 0uz;
                 memset(@shell_line_buffer[0uz] as ptr[void], '\0' as int32, #shell_line_buffer);
             } else if (lctrled && ascii == 'c') {
