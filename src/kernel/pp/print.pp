@@ -41,3 +41,12 @@ func kprint_string :: (data :: const string&) -> void {
         terminal_write_string(data);
     }
 }
+
+func kprint_write :: (data :: ptr[const uint8], size :: usize) -> void {
+    if (vga_is_m13) {
+        vga_terminal_write(data, size);
+        vga_update();
+    } else {
+        terminal_write(data, size);
+    }
+}

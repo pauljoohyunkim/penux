@@ -260,6 +260,13 @@ func vga_terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
     }
 }
 
+// Draws `size` bytes starting at the current terminal cursor.
+func vga_terminal_write :: (data :: ptr[const uint8], size :: usize) -> void {
+    for (let i :: usize = 0uz; i < size; i += 1uz) {
+        vga_terminal_putchar(data[i]);
+    }
+}
+
 // String is only to be used after setting up heap.
 func vga_terminal_write_string :: (data :: const string&) -> void {
     let len :: const usize = #data;

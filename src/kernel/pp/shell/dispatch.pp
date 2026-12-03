@@ -21,9 +21,7 @@ func shell_dispatch :: () -> void {
     let command_length :: const usize = idx - command_start_idx;
 
     if (command_length > 0uz) {
-        for (let i :: usize = 0uz; i < command_length; i += 1uz) {
-            kprint_putchar(shell_line_buffer[command_start_idx + i]);
-        }
+        kprint_write(@shell_line_buffer[command_start_idx] as ptr[const uint8], command_length);
         kprint_putchar('\n');
     }
 }
