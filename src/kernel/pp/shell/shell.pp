@@ -3,8 +3,11 @@ constant SHELL_LINE_BUFFER_SIZE :: usize = 256uz;
 let shell_line_buffer :: [uint8 : SHELL_LINE_BUFFER_SIZE];
 let shell_line_buffer_len :: usize;
 
+let shell_PS1 :: [uint8 : 16u] = [uint8 : 16u; 's', 'h', 'e', 'l', 'l', '>', ' ' ];
+
 func penux_shell_start :: () -> void {
     // Keyboard Press Ring Buffer Consumer
+    kprint_cstr(@shell_PS1[0uz] as ptr[const uint8]);
     while (true) {
         if (keyboard_ring_buffer_read_idx != keyboard_ring_buffer_write_idx) {
             // Read
@@ -19,6 +22,10 @@ func penux_shell_start :: () -> void {
                 // Shiftedness
                 if (basecode == KeyBaseCode::LSHIFT as uint8 || basecode == KeyBaseCode::RSHIFT as uint8) {
                     shifted = !is_release;
+                    continue;
+                }
+                if (basecode == KeyBaseCode::LCTRL as uint8) {
+                    lctrled = !is_release;
                     continue;
                 }
                 // Backspace
@@ -36,12 +43,24 @@ func penux_shell_start :: () -> void {
             }
 
             let ascii :: uint8 = scancode_to_ascii(scancode);
-            if (ascii != 0uss) {
+            if (ascii == '\n') {
+                kprint_putchar('\n');
+                kprint_cstr(@shell_PS1[0uz] as ptr[const uint8]);
+                shell_line_buffer_len = 0uz;
+                for (let i :: usize = 0uz; i < #shell_line_buffer; i += 1uz) {
+                    shell_line_buffer[i] = 0uss;
+                }
+            } else if (lctrled && ascii == 'c') {
+                let original_shell_line_buffer_len :: usize = shell_line_buffer_len;
+                for (let i :: usize = 0uz; i < original_shell_line_buffer_len; i += 1uz) {
+                    kprint_remove_last();
+                    shell_line_buffer_len -= 1uz;
+                    shell_line_buffer[shell_line_buffer_len] = 0uss;
+                }
+            } else if (ascii != 0uss) {
                 kprint_putchar(ascii);
                 shell_line_buffer[shell_line_buffer_len] = ascii;
                 shell_line_buffer_len += 1uz;
-            } else {
-                kprint_string("<Unprintable>");
             }
         } else {
             halt_until_interrupt();

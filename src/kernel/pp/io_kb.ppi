@@ -95,6 +95,7 @@ enum KeyBaseCode :: uint8 {
 
 constant SCANCODE_BASECODE_FILTER :: uint8 = 0x7Fuss;
 extern let shifted :: bool;
+extern let lctrled :: bool;
 
 extern lambda scancode_is_released :: (scancode :: uint8) -> bool;
 extern func scancode_to_ascii :: (scancode :: uint8) -> uint8;
