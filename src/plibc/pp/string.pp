@@ -29,3 +29,16 @@ func memcmp :: (s1 :: ptr[const void], s2 :: ptr[const void], n :: usize) -> int
 
     return 0;
 }
+
+func memset :: (a :: ptr[void], c :: int32, n :: usize) -> ptr[void] {
+    if (a == nullptr[void]) { return nullptr[void]; }
+
+    let c_char :: uint8 = c as uint8;
+    let a_buf :: ptr[uint8] = a as ptr[uint8];
+
+    for (let i :: usize = 0uz; i < n; i += 1uz) {
+        a_buf[i] = c_char;
+    }
+
+    return a;
+}

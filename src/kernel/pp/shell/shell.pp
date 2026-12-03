@@ -47,9 +47,7 @@ func penux_shell_start :: () -> void {
                 kprint_putchar('\n');
                 kprint_cstr(@shell_PS1[0uz] as ptr[const uint8]);
                 shell_line_buffer_len = 0uz;
-                for (let i :: usize = 0uz; i < #shell_line_buffer; i += 1uz) {
-                    shell_line_buffer[i] = 0uss;
-                }
+                memset(@shell_line_buffer[0uz] as ptr[void], '\0' as int32, #shell_line_buffer);
             } else if (lctrled && ascii == 'c') {
                 let original_shell_line_buffer_len :: usize = shell_line_buffer_len;
                 for (let i :: usize = 0uz; i < original_shell_line_buffer_len; i += 1uz) {
@@ -58,9 +56,12 @@ func penux_shell_start :: () -> void {
                     shell_line_buffer[shell_line_buffer_len] = 0uss;
                 }
             } else if (ascii != 0uss) {
-                kprint_putchar(ascii);
-                shell_line_buffer[shell_line_buffer_len] = ascii;
-                shell_line_buffer_len += 1uz;
+                // Buffer guard
+                if (shell_line_buffer_len < #shell_line_buffer) {
+                    kprint_putchar(ascii);
+                    shell_line_buffer[shell_line_buffer_len] = ascii;
+                    shell_line_buffer_len += 1uz;
+                }
             }
         } else {
             halt_until_interrupt();
