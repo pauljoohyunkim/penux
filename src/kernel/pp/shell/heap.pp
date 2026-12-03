@@ -5,7 +5,7 @@ func penux_shell_heap :: () -> void {
     let heap_size :: usize = heap_end_addr as usize - heap_start_addr as usize;
 
     kprint_string("Heap Addr: ");
-    kprint_write_uint(heap_start_addr as uint32, 16);
+    kprint_pointer(heap_start_addr);
     kprint_putchar('\n');
 
     kprint_string("Heap size: ");
