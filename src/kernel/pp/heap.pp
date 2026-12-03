@@ -4,16 +4,6 @@
 let heap_start :: ptr[void] = 0u as ptr[void];
 let heap_end :: ptr[void] = 0u as ptr[void];
 
-//let heap_curr :: ptr[void] = 0u as ptr[void];
-
-// Header
-struct HeapBlockHeader {
-    prev :: ptr[void];
-    next :: ptr[void];
-    size :: uint32;
-    is_free :: bool;
-}
-
 constant HEAP_BLOCK_HEADER_SIZE :: uint32 = 16u;
 
 func set_heap_header :: (header_addr :: ptr[void], header_info :: const HeapBlockHeader) -> void {

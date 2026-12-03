@@ -16,6 +16,15 @@ packed struct mmap_t {
     type :: uint32;             // 1 = available RAM, otherwise reserved/ACPI/MMIO, should not be allocated
 }
 
+// Header
+struct HeapBlockHeader {
+    prev :: ptr[void];
+    next :: ptr[void];
+    size :: uint32;
+    is_free :: bool;
+}
+
+
 constant MULTIBOOT_MEMORY_AVAILABLE :: uint32 = 1u;
 
 // Alignment (in bytes) used by the heap allocator for every allocation.
