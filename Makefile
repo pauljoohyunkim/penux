@@ -24,7 +24,9 @@ PPIFLAGS = --ppi $(SRC)/kernel/pp/vga_text.ppi \
 		   --ppi $(SRC)/kernel/pp/print.ppi \
 		   --ppi $(SRC)/kernel/pp/shell/shell.ppi \
 		   --ppi $(SRC)/kernel/pp/shell/dispatch.ppi \
+		   --ppi $(SRC)/kernel/pp/shell/help.ppi \
 		   --ppi $(SRC)/kernel/pp/shell/echo.ppi \
+		   --ppi $(SRC)/kernel/pp/shell/heap.ppi \
 		   --ppi $(SRC)/kernel/pp/shell/clear.ppi \
 		   --ppi $(SRC)/plibc/pp/generic.ppi \
 		   --ppi $(SRC)/plibc/pp/string.ppi \

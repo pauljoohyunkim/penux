@@ -227,8 +227,20 @@ func vga_terminal_draw_cursor :: () -> void {
     if (vga_terminal_cursor_enabled) {
         let cell_x :: usize = vga_terminal_column * CHAR_WIDTH;
         let cell_y :: usize = vga_terminal_row * CHAR_HEIGHT;
-        vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
+        // Non-destructive: only set the bottom-row underscore pixels, leaving the
+        // glyph already in the cell visible above it.
         vga_putentryat('_', vga_terminal_color, cell_x, cell_y);
+    }
+}
+
+// Writes a real character into a specific cell (no cursor movement). Lets the
+// shell restore the glyph a cursor was covering when it moves away.
+func vga_terminal_putcell :: (row :: usize, col :: usize, ch :: uint8) -> void {
+    if (row < VGA_TERMINAL_ROWS && col < VGA_TERMINAL_COLS) {
+        let cell_x :: usize = col * CHAR_WIDTH;
+        let cell_y :: usize = row * CHAR_HEIGHT;
+        vga_fill_rect(cell_x, cell_y, CHAR_WIDTH, CHAR_HEIGHT, vga_background_color);
+        vga_putentryat(ch, vga_terminal_color, cell_x, cell_y);
     }
 }
 
@@ -246,10 +258,9 @@ func vga_terminal_setcursor :: (enabled :: bool) -> void {
 }
 
 // Places the underscore cursor at an absolute (row, col), clamped to the screen.
-// Lets the shell own cursor placement independently of where putchar last
-// advanced (needed for wrapped, multi-row input lines).
+// Does not erase the previous cell: the shell restores that cell's real glyph
+// via `vga_terminal_putcell` before moving.
 func vga_terminal_setcursorpos :: (row :: usize, col :: usize) -> void {
-    vga_terminal_erase_cursor();
     vga_terminal_row = row;
     vga_terminal_column = col;
     if (vga_terminal_row >= VGA_TERMINAL_ROWS) {
@@ -353,4 +364,18 @@ func vga_terminal_write_string :: (data :: const string&) -> void {
     for (let i :: usize = 0uz; i < len; i += 1uz) {
         vga_terminal_putchar(data[i]);
     }
+}
+
+// Draws a signed 32-bit value in base 10 at the current terminal cursor.
+func vga_terminal_write_int :: (value :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    itoa(value, @buffer[0uz] as ptr[uint8], 10);
+    vga_terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
+}
+
+// Draws an unsigned 32-bit value in the given base (2..16) at the cursor.
+func vga_terminal_write_uint :: (value :: uint32, radix :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    utoa(value, @buffer[0uz] as ptr[uint8], radix);
+    vga_terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
 }

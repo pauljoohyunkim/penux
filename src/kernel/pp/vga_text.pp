@@ -55,6 +55,14 @@ func terminal_draw_cursor :: () -> void {
     }
 }
 
+// Writes a real character into a specific cell (no cursor movement). Lets the
+// shell restore the glyph a cursor was covering when it moves away.
+func terminal_putcell :: (row :: usize, col :: usize, ch :: uint8) -> void {
+    if (row < VGA_HEIGHT && col < VGA_WIDTH) {
+        terminal_buffer[row * VGA_WIDTH + col] = vga_entry(ch, terminal_color);
+    }
+}
+
 // Enables or disables the static underscore cursor, redrawing immediately.
 func terminal_setcursor :: (enabled :: bool) -> void {
     if (enabled == terminal_cursor_enabled) {
@@ -69,10 +77,10 @@ func terminal_setcursor :: (enabled :: bool) -> void {
 }
 
 // Places the underscore cursor at an absolute (row, col), clamped to the screen.
-// Lets the shell own cursor placement (e.g. mid-line editing across wrapped
-// lines) independently of where putchar last advanced.
+// Does not erase the previous cell: the shell restores that cell's real glyph
+// via `terminal_putcell` before moving, so the character under the cursor shows
+// through in graphics mode and is recovered in text mode.
 func terminal_setcursorpos :: (row :: usize, col :: usize) -> void {
-    terminal_erase_cursor();
     terminal_row = row;
     terminal_column = col;
     if (terminal_row >= VGA_HEIGHT) {
@@ -183,44 +191,34 @@ func terminal_write_cstr :: (data :: ptr[const uint8]) -> void {
     }
 }
 
-// Prints `value` as uppercase hexadecimal, always 10 characters wide, e.g. "0xAABBCCDD".
+// Prints `value` as uppercase hexadecimal with a "0x" prefix (no leading zeros).
 func terminal_write_uint32_hex :: (value :: uint32) -> void {
+    let buffer :: [uint8 : 16u];
     terminal_putchar('0');
     terminal_putchar('x');
-
-    for (let i :: uint32 = 0u; i < 8u; i += 1u) {
-        let shift :: uint32 = (7u - i) * 4u;
-        let nibble :: uint32 = (value >> shift) & 0xFu;
-        let digit :: uint8;
-        if (nibble < 10u) {
-            digit = '0' + (nibble as uint8);
-        } else {
-            digit = 'A' + ((nibble - 10u) as uint8);
-        }
-        terminal_putchar(digit);
-    }
+    itoa(value as int32, @buffer[0uz] as ptr[uint8], 16);
+    terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
 }
 
 // Prints `value` in base 10, with no leading zeros (zero prints as "0").
 func terminal_write_uint32 :: (value :: uint32) -> void {
-    if (value == 0u) {
-        terminal_putchar('0');
-        return;
-    }
+    let buffer :: [uint8 : 16u];
+    itoa(value as int32, @buffer[0uz] as ptr[uint8], 10);
+    terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
+}
 
-    let digits :: [uint8 : 10u];
-    let count :: uint32 = 0u;
-    let v :: uint32 = value;
-    while (v > 0u) {
-        digits[count as usize] = '0' + ((v % 10u) as uint8);
-        v /= 10u;
-        count += 1u;
-    }
+// Prints a signed 32-bit value in base 10.
+func terminal_write_int :: (value :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    itoa(value, @buffer[0uz] as ptr[uint8], 10);
+    terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
+}
 
-    while (count > 0u) {
-        count -= 1u;
-        terminal_putchar(digits[count as usize]);
-    }
+// Prints an unsigned 32-bit value in the given base (2..16).
+func terminal_write_uint :: (value :: uint32, radix :: int32) -> void {
+    let buffer :: [uint8 : 16u];
+    utoa(value, @buffer[0uz] as ptr[uint8], radix);
+    terminal_write_cstr(@buffer[0uz] as ptr[const uint8]);
 }
 
 func terminal_write_string :: (data :: const string&) -> void {
