@@ -58,7 +58,7 @@ $(TARGET_ISO): $(TARGET) grub.cfg
 	mkdir -p isodir/boot/grub
 	cp $(TARGET) isodir/boot/penux
 	cp grub.cfg isodir/boot/grub/grub.cfg
-	printf 'DEADBEEFDEADBEEF' > isodir/boot/ramdisk.img
+	python scripts/ramdisk_gen.py isodir/boot/ramdisk.img
 	grub-mkrescue -o $@ isodir
 
 
