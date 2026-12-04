@@ -13,7 +13,9 @@ constant VGA_MEMORY :: usize = 0xB8000uz;
 
 // The VGA text buffer is a plain `ptr[uint16]`: subscripting derives the byte offset by scaling with
 // the element size, so a 64-bit build cannot truncate the address.
-let terminal_buffer :: ptr[uint16] = VGA_MEMORY as ptr[uint16];
+// The VGA text buffer is memory-mapped hardware, so it is a `ptr[volatile uint16]` to force
+// every cell access to be a real load/store that the compiler cannot elide or reorder.
+let terminal_buffer :: ptr[volatile uint16] = VGA_MEMORY as ptr[volatile uint16];
 
 let terminal_row :: usize;
 let terminal_column :: usize;
