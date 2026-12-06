@@ -31,6 +31,8 @@ PPIFLAGS = --ppi $(SRC)/kernel/pp/multiboot.ppi \
 		   --ppi $(SRC)/kernel/pp/shell/clear.ppi \
 		   --ppi $(SRC)/kernel/pp/shell/module.ppi \
 		   --ppi $(SRC)/kernel/pp/module/module.ppi \
+		   --ppi $(SRC)/kernel/pp/module/blockdev.ppi \
+		   --ppi $(SRC)/kernel/pp/module/ramdisk.ppi \
 		   --ppi $(SRC)/plibc/pp/generic.ppi \
 		   --ppi $(SRC)/plibc/pp/string.ppi \
 		   --ppi $(SRC)/plibc/pp/stdlib.ppi \
