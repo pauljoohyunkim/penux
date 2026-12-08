@@ -1,4 +1,3 @@
-constant HEAP_BLOCK_HEADER_SIZE :: uint32 = 16u;
 // Header
 struct HeapBlockHeader {
     prev :: ptr[void];
@@ -6,6 +5,8 @@ struct HeapBlockHeader {
     size :: uint32;
     is_free :: bool;
 }
+
+constant HEAP_BLOCK_HEADER_SIZE :: uint32 = sizeof(HeapBlockHeader) as uint32;
 
 
 constant MULTIBOOT_MEMORY_AVAILABLE :: uint32 = 1u;

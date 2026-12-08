@@ -141,7 +141,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                         //    module list is only valid when bit 3 of `flags` is
                         //    set and at least one module is present.
                         if ((mb_info.flags >> 3u) & 1u != 0u && mb_info.mods_count > 0u) {
-                            let mods_bytes :: uint32 = mb_info.mods_count * 16u;
+                            let mods_bytes :: uint32 = mb_info.mods_count * (sizeof(mb_module_t) as uint32);
                             let mods_end :: uint32 = mb_info.mods_addr + mods_bytes;
                             if (start_addr < mods_end) {
                                 start_addr = mods_end;
@@ -159,7 +159,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                                     start_addr = mod_end;
                                 }
 
-                                mod_cursor += 16u;
+                                mod_cursor += (sizeof(mb_module_t) as uint32);
                             }
                         }
 
@@ -224,7 +224,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
         let mb_info :: mb_info_t = $(mb_info_addr as ptr[mb_info_t]);
         if ((mb_info.flags >> 3u) & 1u != 0u && mb_info.mods_count > 0u) {
             let mod_cursor :: uint32 = mb_info.mods_addr;
-            let mods_array_end :: uint32 = mb_info.mods_addr + mb_info.mods_count * 16u;
+            let mods_array_end :: uint32 = mb_info.mods_addr + mb_info.mods_count * (sizeof(mb_module_t) as uint32);
             while (mod_cursor < mods_array_end) {
                 let module :: mb_module_t = $(mod_cursor as ptr[mb_module_t]);
                 let mod_start :: ptr[uint8] = module.mod_start as ptr[uint8];
@@ -256,7 +256,7 @@ func kernel_main :: (mb_magic :: uint32, mb_info_addr :: uint32) -> void {
                     let mod_bytes_msg :: const [uint8 : 8u] = @" bytes\n";
                     terminal_write_cstr(@mod_bytes_msg[0uz] as ptr[const uint8]);
                 }
-                mod_cursor += 16u;
+                mod_cursor += (sizeof(mb_module_t) as uint32);
             }
         }
     }
