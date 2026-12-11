@@ -37,7 +37,8 @@ constant VGA_M13_GC_COUNT :: uint8 = 9uss;
 constant VGA_M13_AC_COUNT :: uint8 = 21uss;
 
 let vga_is_m13 :: bool = false;
-let vga_frame_buffer :: ptr[uint8] = VGA_MODE13_FB_ADDR as ptr[uint8];
+// The framebuffer is memory-mapped hardware, so accesses go through a volatile pointer.
+let vga_frame_buffer :: ptr[volatile uint8] = VGA_MODE13_FB_ADDR as ptr[volatile uint8];
 let vga_back_buffer :: ptr[uint8] = nullptr[uint8];
 
 func write_regs :: (idx_port :: uint16, data_port :: uint16, vals :: ptr[const uint8], count :: uint8) -> void {
@@ -135,7 +136,7 @@ func vga_terminal_getcolor :: () -> uint8 {
 
 func vga_update :: () -> void {
     // Optimization by copying 32bit at a time
-    let vga_frame_buffer_puint32 :: ptr[uint32] = vga_frame_buffer as ptr[uint32];
+    let vga_frame_buffer_puint32 :: ptr[volatile uint32] = vga_frame_buffer as ptr[volatile uint32];
     let vga_back_buffer_puint32 :: ptr[uint32] = vga_back_buffer as ptr[uint32];
 
     let n_iter :: usize = VGA_MODE13_FB_SIZE / 4uz;

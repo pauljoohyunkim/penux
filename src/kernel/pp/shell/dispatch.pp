@@ -70,6 +70,8 @@ func shell_dispatch :: () -> void {
             penux_shell_heap();
         } else if (shell_match_command(command, "help")) {
             penux_shell_help();
+        } else if (shell_match_command(command, "module")) {
+            penux_shell_module();
         } else {
             // Print in red for errors.
             let prev_color :: uint8 = kprint_getcolor();

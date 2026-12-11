@@ -33,6 +33,20 @@ func memcpy :: (dest :: ptr[void], src :: ptr[const void], n :: usize) -> ptr[vo
     return dest;
 }
 
+func memmove :: (dest :: ptr[void], src :: ptr[const void], n :: usize) -> ptr[void] {
+    if ((dest as usize) < (src as usize)) {
+        return memcpy(dest, src, n);
+    }
+
+    let dest_vol :: ptr[volatile uint8] = dest as ptr[volatile uint8];
+    let src_vol :: ptr[const volatile uint8] = src as ptr[const volatile uint8];
+    for (let i :: usize = n; i > 0uz; i -= 1uz) {
+        dest_vol[i - 1uz] = src_vol[i - 1uz];
+    }
+
+    return dest;
+}
+
 func memcmp :: (s1 :: ptr[const void], s2 :: ptr[const void], n :: usize) -> int32 {
     if (s1 == s2) { return 0; }
     let s1_buf :: ptr[const uint8] = s1 as ptr[const uint8];

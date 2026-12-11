@@ -1,0 +1,6 @@
+struct ramdisk_ctx_t {
+    base :: ptr[uint8];         // mod_start
+    byte_size :: usize;         // number of bytes
+}
+
+constant RAMDISK_CTX_SIZE :: usize = 8uz;

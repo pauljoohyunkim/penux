@@ -1,22 +1,3 @@
-packed struct mb_info_t {
-    flags :: uint32;            // Need to check bit 6 (flags & (1 << 6) != 0)
-    mem_lower :: uint32;        // KB of low memory below 1MB
-    mem_upper :: uint32;        // KB of upper memory above 1MB
-    reserved :: [uint8 : 32u];
-    mmap_length :: uint32;      // Total byte size of memory map buffer
-    mmap_addr :: uint32;        // physical address of the first memory map entry
-}
-
-packed struct mmap_t {
-    size :: uint32;             // Advance to next entry by adding size + 4u to current entry address
-    base_addr_low :: uint32;
-    base_addr_high :: uint32;
-    length_low :: uint32;
-    length_high :: uint32;
-    type :: uint32;             // 1 = available RAM, otherwise reserved/ACPI/MMIO, should not be allocated
-}
-
-constant HEAP_BLOCK_HEADER_SIZE :: uint32 = 16u;
 // Header
 struct HeapBlockHeader {
     prev :: ptr[void];
@@ -24,6 +5,8 @@ struct HeapBlockHeader {
     size :: uint32;
     is_free :: bool;
 }
+
+constant HEAP_BLOCK_HEADER_SIZE :: uint32 = sizeof(HeapBlockHeader) as uint32;
 
 
 constant MULTIBOOT_MEMORY_AVAILABLE :: uint32 = 1u;

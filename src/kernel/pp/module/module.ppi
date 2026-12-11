@@ -1,0 +1,7 @@
+struct penux_module_info_t {
+    mod_start :: ptr[uint8];
+    mod_size :: usize;
+    mod_name :: ptr[const uint8];
+}
+
+extern let module_infos :: [penux_module_info_t];
