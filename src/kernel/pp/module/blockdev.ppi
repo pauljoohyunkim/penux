@@ -1,0 +1,15 @@
+struct block_dev_t {
+    block_size :: usize;        // 512
+    block_count :: usize;       // Number of total blocks
+    ctx :: ptr[void];           // Pointer to specific states (ramfs, fat12, ...)
+
+    // Read block (dev, lba, count, buf), where dev is a pointer to block_dev_t
+    read_blocks :: func[(ptr[void], usize, usize, ptr[uint8]) -> void];
+    // Write block (dev, lba, count, buf)
+    write_blocks :: func[(ptr[void], usize, usize, ptr[uint8]) -> void];
+}
+
+constant BLOCK_SIZE :: usize = 32uz;
+
+extern let block_devs :: [block_dev_t];
+

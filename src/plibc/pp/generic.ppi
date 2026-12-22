@@ -1,0 +1,2 @@
+constant OP_T_THRSH :: usize = 16uz;
+constant OPSIZ :: usize = 4uz;

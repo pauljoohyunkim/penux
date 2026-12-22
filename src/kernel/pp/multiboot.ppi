@@ -1,0 +1,28 @@
+
+packed struct mb_info_t {
+    flags :: uint32;            // Need to check bit 6 (flags & (1 << 6) != 0)
+    mem_lower :: uint32;        // KB of low memory below 1MB
+    mem_upper :: uint32;        // KB of upper memory above 1MB
+    reserved :: [uint8 : 8u];   // boot_device (12) + cmdline (16)
+    mods_count :: uint32;       // offset 20
+    mods_addr :: uint32;        // offset 24
+    syms :: [uint8 : 16u];      // ELF section header table info (28..44)
+    mmap_length :: uint32;      // Total byte size of memory map buffer (44)
+    mmap_addr :: uint32;        // physical address of the first memory map entry (48)
+}
+
+packed struct mmap_t {
+    size :: uint32;             // Advance to next entry by adding size + 4u to current entry address
+    base_addr_low :: uint32;
+    base_addr_high :: uint32;
+    length_low :: uint32;
+    length_high :: uint32;
+    type :: uint32;             // 1 = available RAM, otherwise reserved/ACPI/MMIO, should not be allocated
+}
+
+packed struct mb_module_t {
+    mod_start :: uint32;
+    mod_end :: uint32;
+    cmdline :: uint32;
+    reserved :: uint32;
+}
